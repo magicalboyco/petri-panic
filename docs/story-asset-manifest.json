@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "lastAudited": "2026-11-30",
+  "source": "index.html storyRender() and current repo asset tree",
+  "rule": "mapped-in-repo implies committed asset present; approved-awaiting-upload is a staging state, not deployed artwork",
+  "intro": {
+    "scene": "intro",
+    "assets": [
+      "assets/story/intro-1.jpg",
+      "assets/story/intro-2.jpg",
+      "assets/story/intro-3.jpg",
+      "assets/story/intro-4.jpg",
+      "assets/story/intro-5.jpg"
+    ],
+    "state": "mapped-in-repo"
+  },
+  "scenes": [
+    {
+      "scene": "level2",
+      "asset": "assets/story/level2-st-lawrence-cake.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level3",
+      "asset": "assets/story/level3-market-raccoon.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level4",
+      "asset": "assets/story/level4-jim-carrey-photobomb.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level5",
+      "asset": "assets/story/level5-keanu-film-roadblock.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level6",
+      "asset": "assets/story/level6-distillery-roses.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level7",
+      "asset": "assets/story/level7-distillery-busker.webp",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "level8",
+      "asset": "assets/story/level8-church-shane-ilya.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level9",
+      "asset": "assets/story/level9-church-brooke.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level10",
+      "asset": "assets/story/level10-mountie-gordon.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level11",
+      "asset": "assets/story/level11-eaton-escalator.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level12",
+      "asset": "assets/story/level12-cobalt-temptation.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level13",
+      "asset": "assets/story/level13-dundas-umbrella.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level14",
+      "asset": "assets/story/level14-carly-yonge-timhortons.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level15",
+      "asset": "assets/story/level15-olivia-chow-city-hall.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level16",
+      "asset": "assets/story/level16-kensington-moira-david.jpg",
+      "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level17",
+      "asset": "assets/story/level17-kensington-avril.webp",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "level19",
+      "asset": "assets/story/level19-union-station.jpg",
+      "state": "mapped-in-repo"
+    }
+  ],
+  "extraPages": [
+    {
+      "scene": "level15",
+      "lineIndex": 3,
+      "asset": "assets/story/level15-drake-breaker-high.jpg",
+      "state": "mapped-in-repo",
+      "location": "Maple Leaf Square · Jurassic Park"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": "penultimate",
+      "asset": "assets/story/victory-great-scott.jpg",
+      "state": "mapped-in-repo"
+    }
+  ],
+  "unillustratedSceneIds": [
+    "level18",
+    "level20",
+    "level21",
+    "boss4",
+    "boss9",
+    "boss15",
+    "boss21",
+    "nutrition",
+    "regen",
+    "zap",
+    "star",
+    "mitosis",
+    "revive",
+    "antidote"
+  ],
+  "note": "Experiment 7 and 17 approved art filenames are wired but upload pending; final Trung/Scott reunion remains an HTML placeholder."
+}
