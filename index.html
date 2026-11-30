@@ -2109,6 +2109,27 @@ function storyRender(){
  // Only explicitly approved scene art is displayed in the released game.
  // Unapproved drafts remain in the repository for review, not in the story.
  const storyArt={level2:'assets/story/level2-st-lawrence-cake.jpg',level3:'assets/story/level3-market-raccoon.jpg',level4:'assets/story/level4-jim-carrey-photobomb.jpg',level5:'assets/story/level5-keanu-film-roadblock.jpg',level6:'assets/story/level6-distillery-roses.jpg',level7:'assets/story/level7-distillery-busker.webp',level8:'assets/story/level8-church-shane-ilya.jpg',level9:'assets/story/level9-church-brooke.jpg',level10:'assets/story/level10-mountie-gordon.jpg',level11:'assets/story/level11-eaton-escalator.jpg',level12:'assets/story/level12-cobalt-temptation.jpg',level13:'assets/story/level13-dundas-umbrella.jpg',level14:'assets/story/level14-carly-yonge-timhortons.jpg',level15:'assets/story/level15-olivia-chow-city-hall.jpg',level16:'assets/story/level16-kensington-moira-david.jpg',level17:'assets/story/level17-kensington-avril.webp',level19:'assets/story/level19-union-station.jpg'};
+ // Scene-specific descriptions keep screen-reader narration accurate when a page
+ // shows a cameo different from the main experiment. Art is never required to play.
+ const storyArtAlt={
+  level2:'Trung purchases an anniversary cake at St. Lawrence Market.',
+  level3:'A curious Toronto raccoon investigates Trung’s shopping at St. Lawrence Market.',
+  level4:'Trung is caught in a Front Street tourist photograph with Jim Carrey.',
+  level5:'Trung encounters a Keanu Reeves movie shoot and a King Street roadblock.',
+  level6:'In the Distillery District, Trung shows off pink roses and anniversary concert tickets.',
+  level7:'A cheerful accordion busker interrupts Trung’s video call with Scott in the Distillery District.',
+  level8:'Shane and Ilya help Trung retrieve his dropped anniversary gifts in Church–Wellesley.',
+  level9:'Trung dances with Brooke Lynn Hytes at a lively Church–Wellesley celebration.',
+  level10:'A Mountie’s horse named Gordon nibbles Trung’s anniversary roses.',
+  level11:'Trung navigates the wrong-way escalator at the Toronto Eaton Centre.',
+  level12:'Trung tries on a cobalt suit at Eaton Centre before returning to burgundy.',
+  level13:'Trung and an umbrella are caught in sudden rain on Dundas Street.',
+  level14:'Trung meets Carly Rae Jepsen near a Yonge Street Tim Hortons.',
+  level15:'Trung joins a spirited Toronto basketball celebration near City Hall.',
+  level16:'Trung shares grilled cheese and Quebec Brie with Moira and David Rose in Kensington Market.',
+  level17:'Avril Lavigne returns a fallen anniversary gift to a delighted Trung on a Kensington Market street.',
+  level19:'A friendly commuter helps Trung find his way at Toronto Union Station.'
+ };
  const scottCameo=false;
  const artwork=final&&storyLine===event.lines.length-2?'assets/story/victory-great-scott.jpg':storyCurrent.id==='intro'?`assets/story/intro-${Math.min(storyLine+1,5)}.jpg`:storyCurrent.id==='level15'&&storyLine===3?'assets/story/level15-drake-breaker-high.jpg':storyArt[storyCurrent.id];
  pic.classList.toggle('has-scene-art',Boolean(artwork));
@@ -2117,7 +2138,7 @@ function storyRender(){
  }else{
   const img=document.createElement('img');
   img.src=artwork||'professor-trung.svg';
-  img.alt=scottCameo?'Scott smiling in his blue music professor office':artwork?event.visual:'Professor Trung on a video call';
+  img.alt=final&&storyLine===event.lines.length-2?'William Shatner appears in a Great Scott cameo before Trung’s anniversary reunion.':storyCurrent.id==='intro'?'Professor Trung introduces the lab and realizes he is late for his anniversary with Scott.':storyCurrent.id==='level15'&&storyLine===3?'Trung and Drake laugh about a vintage Breaker High shirt outside Scotiabank Arena, with Raptors fans and poutine.':storyArtAlt[storyCurrent.id]||event.visual||'Professor Trung on a video call';
   img.loading='eager';
   const fallback=document.createElement('span');
   fallback.className='story-fallback';
