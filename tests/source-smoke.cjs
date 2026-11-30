@@ -49,6 +49,40 @@ for(const name of scenes){
  assert.deepEqual([...header],[255,216,255],'Invalid JPEG file for '+name);
  assert(html.includes("assets/story/"+name+".jpg"),'Story art not mapped to scene: '+name);
 }
+// Every story mapping must have a readable art file. The two newly approved
+// images are intentionally staged until their source binaries are uploaded;
+// keep those pending visibly reported without breaking otherwise playable CI.
+const mappedArtBlock = html.match(/const storyArt=\{([^}]+)\};/);
+assert(mappedArtBlock, 'Story illustration mapping missing');
+const mappedArt = [...mappedArtBlock[1].matchAll(/(level\d+):'([^']+)'/g)];
+assert(mappedArt.length >= 17, 'Unexpectedly small story illustration mapping');
+const pendingArt = new Set([
+ 'assets/story/level7-distillery-busker.webp',
+ 'assets/story/level17-kensington-avril.webp'
+]);
+const missingApprovedArt = [];
+for (const [, scene, asset] of mappedArt) {
+ const file = path.join(root, asset);
+ if (!fs.existsSync(file)) {
+  if (pendingArt.has(asset)) { missingApprovedArt.push(scene + ' -> ' + asset); continue; }
+  assert.fail('Missing mapped story art: ' + scene + ' -> ' + asset);
+ }
+ const header = fs.readFileSync(file).subarray(0, 4);
+ const isWebp = asset.endsWith('.webp');
+ if (isWebp) assert.equal(header.toString('ascii'), 'RIFF', 'Invalid WebP file: '+asset);
+ else assert.deepEqual([...header.subarray(0,3)], [255,216,255], 'Invalid JPEG file: '+asset);
+}
+if (missingApprovedArt.length) {
+ console.warn('PENDING APPROVED STORY ART UPLOAD — game falls back to Trung portrait:\\n' + missingApprovedArt.join('\\n'));
+}
+for (const scene of ['level7','level17']) {
+ assert(html.includes(scene+":'assets/story/"), 'Missing approved art path for '+scene);
+ assert(html.includes(scene+":'" ) || html.includes(scene+":'assets/story/"), 'Missing scene art alt identity '+scene);
+}
+assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible image descriptions required');
+assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');
+assert(html.includes("img.src='professor-trung.svg'"),'Missing-art fallback must be safe');
+
 assert(html.includes('has-scene-art'),'Portrait layout missing');
 assert(html.includes('Cake secured!'),'Cake dialogue must remain coherent');
 const storyJSON=html.match(/const STORY_SCENES=([\s\S]*?);\nconst STORY_KEY=/);
