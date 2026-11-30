@@ -52,10 +52,22 @@ for(const name of scenes){
 // Every story mapping must have a readable art file. The two newly approved
 // images are intentionally staged until their source binaries are uploaded;
 // keep those pending visibly reported without breaking otherwise playable CI.
+const storyManifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/story-asset-manifest.json'), 'utf8'));
+assert.equal(storyManifest.version, 1, 'Story art manifest version mismatch');
+assert.equal(storyManifest.scenes.length, 17, 'Story art manifest must cover mapped numbered scenes');
 const mappedArtBlock = html.match(/const storyArt=\{([^}]+)\};/);
 assert(mappedArtBlock, 'Story illustration mapping missing');
 const mappedArt = [...mappedArtBlock[1].matchAll(/(level\d+):'([^']+)'/g)];
 assert(mappedArt.length >= 17, 'Unexpectedly small story illustration mapping');
+assert.equal(mappedArt.length, storyManifest.scenes.length, 'Every mapped level must have one manifest entry');
+for (const [scene, asset] of mappedArt.map(([, k, v]) => [k, v])) {
+ const entry = storyManifest.scenes.find(x => x.scene === scene);
+ assert(entry, 'Missing scene in story manifest: '+scene);
+ assert.equal(entry.asset, asset, 'Outdated manifest asset path: '+scene);
+ assert(['mapped-in-repo','approved-awaiting-upload'].includes(entry.state), 'Invalid art state: '+scene);
+ if (entry.state === 'mapped-in-repo') assert(fs.existsSync(path.join(root, entry.asset)), 'Manifest incorrectly claims image committed: '+scene);
+}
+
 const pendingArt = new Set([
  'assets/story/level7-distillery-busker.webp',
  'assets/story/level17-kensington-avril.webp'
@@ -77,7 +89,7 @@ if (missingApprovedArt.length) {
 }
 for (const scene of ['level7','level17']) {
  assert(html.includes(scene+":'assets/story/"), 'Missing approved art path for '+scene);
- assert(html.includes(scene+":'" ) || html.includes(scene+":'assets/story/"), 'Missing scene art alt identity '+scene);
+ assert(storyManifest.scenes.some(x=>x.scene===scene && x.state==='approved-awaiting-upload'), 'Approved-but-not-uploaded art must remain explicitly tracked: '+scene);
 }
 assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible image descriptions required');
 assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');
