@@ -54,10 +54,10 @@ for(const name of scenes){
 // keep those pending visibly reported without breaking otherwise playable CI.
 const storyManifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/story-asset-manifest.json'), 'utf8'));
 assert.equal(storyManifest.version, 1, 'Story art manifest version mismatch');
-assert.equal(storyManifest.scenes.length, 17, 'Story art manifest must cover mapped numbered scenes');
+assert.equal(storyManifest.scenes.length, 25, 'Story art manifest must cover numbered scenes, boss calls and finale');
 const mappedArtBlock = html.match(/const storyArt=\{([^}]+)\};/);
 assert(mappedArtBlock, 'Story illustration mapping missing');
-const mappedArt = [...mappedArtBlock[1].matchAll(/(level\d+):'([^']+)'/g)];
+const mappedArt = [...mappedArtBlock[1].matchAll(/((?:level|boss)\d+|victory):'([^']+)'/g)];
 assert(mappedArt.length >= 17, 'Unexpectedly small story illustration mapping');
 assert.equal(mappedArt.length, storyManifest.scenes.length, 'Every mapped level must have one manifest entry');
 for (const [scene, asset] of mappedArt.map(([, k, v]) => [k, v])) {
@@ -68,10 +68,7 @@ for (const [scene, asset] of mappedArt.map(([, k, v]) => [k, v])) {
  if (entry.state === 'mapped-in-repo') assert(fs.existsSync(path.join(root, entry.asset)), 'Manifest incorrectly claims image committed: '+scene);
 }
 
-const pendingArt = new Set([
- 'assets/story/level7-distillery-busker.webp',
- 'assets/story/level17-kensington-avril.webp'
-]);
+const pendingArt = new Set(storyManifest.scenes.filter(x=>x.state==='approved-awaiting-upload').map(x=>x.asset));
 const missingApprovedArt = [];
 for (const [, scene, asset] of mappedArt) {
  const file = path.join(root, asset);
@@ -87,9 +84,9 @@ for (const [, scene, asset] of mappedArt) {
 if (missingApprovedArt.length) {
  console.warn('PENDING APPROVED STORY ART UPLOAD — game falls back to Trung portrait:\\n' + missingApprovedArt.join('\\n'));
 }
-for (const scene of ['level7','level17']) {
+for (const scene of ['level7','level17','level18','level20','level21','boss4','boss9','boss15','boss21','victory']) {
  assert(html.includes(scene+":'assets/story/"), 'Missing approved art path for '+scene);
- assert(storyManifest.scenes.some(x=>x.scene===scene && x.state==='approved-awaiting-upload'), 'Approved-but-not-uploaded art must remain explicitly tracked: '+scene);
+ assert(storyManifest.scenes.some(x=>x.scene===scene && ['approved-awaiting-upload','mapped-in-repo'].includes(x.state)), 'Approved-but-not-uploaded art must remain explicitly tracked: '+scene);
 }
 assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible image descriptions required');
 assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');

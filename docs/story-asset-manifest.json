@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastAudited": "2026-11-30",
+  "lastAudited": "2026-12-02",
   "source": "index.html storyRender() and current repo asset tree",
   "rule": "mapped-in-repo implies committed asset present; approved-awaiting-upload is a staging state, not deployed artwork",
   "intro": {
@@ -99,6 +99,46 @@
       "scene": "level19",
       "asset": "assets/story/level19-union-station.jpg",
       "state": "mapped-in-repo"
+    },
+    {
+      "scene": "level18",
+      "asset": "assets/story/level18-bryan-adams.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "level20",
+      "asset": "assets/story/level20-celine-goose-roadblock.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "level21",
+      "asset": "assets/story/level21-keanu-crowd.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "boss4",
+      "asset": "assets/story/boss4-prism-queen.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "boss9",
+      "asset": "assets/story/boss9-spore-serpent.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "boss15",
+      "asset": "assets/story/boss15-abyss-moth.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "boss21",
+      "asset": "assets/story/boss21-omega-bloom.jpg",
+      "state": "approved-awaiting-upload"
+    },
+    {
+      "scene": "victory",
+      "asset": "assets/story/victory-anniversary-dinner.jpg",
+      "state": "approved-awaiting-upload"
     }
   ],
   "extraPages": [
@@ -117,13 +157,6 @@
     }
   ],
   "unillustratedSceneIds": [
-    "level18",
-    "level20",
-    "level21",
-    "boss4",
-    "boss9",
-    "boss15",
-    "boss21",
     "nutrition",
     "regen",
     "zap",
@@ -132,5 +165,5 @@
     "revive",
     "antidote"
   ],
-  "note": "Experiment 7 and 17 approved art filenames are wired but upload pending; final Trung/Scott reunion remains an HTML placeholder."
+  "note": "Experiment 7 and 17 and eight approved December 2 scene illustrations are wired but awaiting binary upload. The finale retains its existing text fallback if the image is absent. Upgrade calls remain unillustrated."
 }
