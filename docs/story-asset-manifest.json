@@ -2,7 +2,7 @@
   "version": 1,
   "lastAudited": "2026-12-02",
   "source": "index.html storyRender() and current repo asset tree",
-  "rule": "mapped-in-repo implies committed asset present; approved-awaiting-upload is a staging state, not deployed artwork",
+  "rule": "mapped-in-repo = verified file committed; approved-awaiting-upload = user-approved artwork needs binary transfer; planned-awaiting-art = draft/scene idea not yet verified user-approved or asset file missing. Do not conflate any of these with deployed/published.",
   "intro": {
     "scene": "intro",
     "assets": [
@@ -103,42 +103,42 @@
     {
       "scene": "level18",
       "asset": "assets/story/level18-bryan-adams.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "level20",
       "asset": "assets/story/level20-celine-goose-roadblock.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "level21",
       "asset": "assets/story/level21-keanu-crowd.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "boss4",
       "asset": "assets/story/boss4-prism-queen.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "boss9",
       "asset": "assets/story/boss9-spore-serpent.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "boss15",
       "asset": "assets/story/boss15-abyss-moth.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "boss21",
       "asset": "assets/story/boss21-omega-bloom.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     },
     {
       "scene": "victory",
       "asset": "assets/story/victory-anniversary-dinner.jpg",
-      "state": "approved-awaiting-upload"
+      "state": "planned-awaiting-art"
     }
   ],
   "extraPages": [
@@ -165,5 +165,5 @@
     "revive",
     "antidote"
   ],
-  "note": "Experiment 7 and 17 and eight approved December 2 scene illustrations are wired but awaiting binary upload. The finale retains its existing text fallback if the image is absent. Upgrade calls remain unillustrated."
+  "note": "25 scene/image mappings, 15 binaries in source; level7 & level17 have user-approved PNG/WebP sources outside GitHub; eight other scene images are not confirmed approved or uploaded; boss calls use actual gameplay creature preview temporarily, final reunion still requires cinematic art."
 }
