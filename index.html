@@ -415,14 +415,17 @@ body.menu-open{overflow:hidden}
 .story-picture{background:linear-gradient(#ffd0ee,#e7d5ff);border:4px solid white;box-shadow:0 3px 0 #e6abc9;border-radius:20px;margin:5px auto 10px;max-width:305px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .story-picture img{max-width:100%;width:100%;height:200px;object-fit:contain}
 .story-picture.has-scene-art{position:relative;width:min(100%,320px);height:clamp(220px,34dvh,330px);min-height:220px;background:#f2c7e6}
-.story-picture.has-scene-art img{height:100%;width:100%;object-fit:cover;object-position:center 23%}
+.story-picture.has-scene-art img{height:100%;width:100%;object-fit:contain;object-position:center}
 /* Gentle visual-novel camera movement; expressive art remains entirely readable. */
-.story-picture.has-scene-art img{animation:trung-camera-breathe 6.5s ease-in-out infinite alternate;transform-origin:50% 25%}
+.story-picture.has-scene-art img{animation:none}
 @keyframes trung-camera-breathe{from{transform:scale(1.015) translateY(0)}to{transform:scale(1.06) translateY(-1%)}}
 @media(prefers-reduced-motion:reduce){.story-picture.has-scene-art img{animation:none}}
 
 @media(max-height:650px){.story-picture.has-scene-art{height:175px;min-height:175px}}
 
+.story-picture.boss-preview{position:relative;width:min(100%,320px);height:clamp(220px,34dvh,330px);background:radial-gradient(circle at 50% 40%,#fff2fc 0%,#d9b9ee 65%,#b07ec5 100%)}
+.story-picture.boss-preview canvas{width:100%;height:100%;object-fit:contain}
+.story-picture.boss-preview .boss-preview-tag{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);border-radius:30px;background:#6d327e;color:white;padding:3px 14px;font:900 11px Nunito,sans-serif;white-space:nowrap;letter-spacing:.7px}
 .story-fallback{font-size:105px}
 .story-card p{font-size:19px;line-height:1.4;min-height:55px;margin:10px auto;max-width:390px}
 .story-note{font-size:12px;color:#956c84;min-height:20px}
@@ -2141,6 +2144,7 @@ function storyRender(){
  const scottCameo=false;
  const artwork=final&&storyLine===event.lines.length-2?'assets/story/victory-great-scott.jpg':storyCurrent.id==='intro'?`assets/story/intro-${Math.min(storyLine+1,5)}.jpg`:storyCurrent.id==='level15'&&storyLine===3?'assets/story/level15-drake-breaker-high.jpg':storyArt[storyCurrent.id];
  pic.classList.toggle('has-scene-art',Boolean(artwork));
+ pic.classList.remove('boss-preview');
  const showAnniversaryFallback=()=>{
   pic.innerHTML='<div class="final-scene">🌹 🥂 🎶<strong>TRUNG ♥ SCOTT</strong><span>Toronto · CN Tower · Anniversary dinner</span><small>Original gentle ukulele-style theme playing</small></div>';
  };
@@ -2154,7 +2158,40 @@ function storyRender(){
   fallback.className='story-fallback';
   fallback.style.display='none';
   fallback.textContent='👨🏻‍🔬';
-  img.addEventListener('error',()=>{if(!img.isConnected)return;if(final&&artwork===storyArt.victory){showAnniversaryFallback();return}if(img.src.endsWith('professor-trung.svg')){img.style.display='none';fallback.style.display='block'}else{img.src='professor-trung.svg';img.alt='Professor Trung on a video call'}});
+  img.addEventListener('error',()=>{
+   if(!img.isConnected)return;
+   if(final&&artwork===storyArt.victory){showAnniversaryFallback();return}
+   // Boss calls reuse the *actual* gameplay creature renderer while their
+   // cinematic stills are missing. Never substitute unrelated lab-coat art.
+   const bossVariants={boss4:'prism',boss9:'serpent',boss15:'moth',boss21:'omega'};
+   const variant=bossVariants[storyCurrent.id];
+   if(variant&&window.PetriPanicCreatureArt?.preview){
+    const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
+    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',event.visual+' — original in-game boss artwork');
+    const ctx=canvas.getContext('2d');
+    if(ctx){
+     const bg=ctx.createRadialGradient(150,120,12,150,150,190);
+     bg.addColorStop(0,'#fff5fc');bg.addColorStop(.7,'#e9c9f0');bg.addColorStop(1,'#bb9ad5');
+     ctx.fillStyle=bg;ctx.fillRect(0,0,300,300);
+     ctx.strokeStyle='#ffffffa8';ctx.lineWidth=2;
+     for(let rad=95;rad<150;rad+=26){ctx.beginPath();ctx.arc(150,150,rad,0,Math.PI*2);ctx.stroke()}
+     window.PetriPanicCreatureArt.preview(ctx,variant,0,true,'idle');
+     const tag=document.createElement('span');tag.className='boss-preview-tag';
+     tag.textContent='BOSS CALL · '+({prism:'PRISM QUEEN',serpent:'SPORE SERPENT',moth:'ABYSS MOTH',omega:'OMEGA BLOOM'})[variant];
+     pic.classList.add('boss-preview');pic.classList.remove('has-scene-art');
+     pic.replaceChildren(canvas,tag);
+     return;
+    }
+   }
+   if(img.src.endsWith('professor-trung.svg')){img.style.display='none';fallback.style.display='block'}
+   else{
+    // The illustration's URL is in source, but the actual binary is absent.
+    // Make this visible to testers rather than silently passing off the portrait.
+    $('storyNote').textContent=(event.visual||'Story encounter')+' · Illustration awaiting upload';
+    pic.classList.remove('has-scene-art');
+    img.src='professor-trung.svg';img.alt='Professor Trung placeholder portrait; story illustration awaiting upload';
+   }
+  });
   pic.replaceChildren(img,fallback);
  }
 }
