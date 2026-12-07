@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true});
  try {
-  for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:720}]){
+  for(const viewport of [{width:901,height:528},{width:390,height:844},{width:844,height:390},{width:1280,height:720}]){
    const page=await browser.newPage({viewport, reducedMotion:'reduce'});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -30,6 +30,29 @@ const server=createServer(async(req,res)=>{
    assert.equal(await page.evaluate(()=>window.PetriPanicArtPreview.roster().length),24);
    await page.locator('#play').click();
    assert(await page.locator('#difficultyPicker').isVisible(),'Difficulty selection missing');
+   const verifyDifficulty=async()=>{
+    const geometry=await page.evaluate(()=>{
+     const clip=document.querySelector('#prepContent').getBoundingClientRect();
+     const modal=document.querySelector('#overlay .modal').getBoundingClientRect();
+     const footer=document.querySelector('#launchFooter').getBoundingClientRect();
+     const scroller=document.querySelector('#prepContent');
+     return {height:scroller.clientHeight,scrollTop:scroller.scrollTop,modalTop:modal.top,modalBottom:modal.bottom,controls:['chooseRegular','chooseHard','guardianBack'].map(id=>{
+      const el=document.getElementById(id),r=el.getBoundingClientRect();
+      const hit=[.15,.5,.85].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height*y)));
+      return {id,top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,hit,inside:id==='guardianBack'?r.top>=footer.top-1&&r.bottom<=footer.bottom+1:r.top>=clip.top-1&&r.bottom<=clip.bottom+1&&r.bottom<=footer.top+1};
+     })};
+    });
+    assert(geometry.modalTop>=0&&geometry.modalBottom<=viewport.height+1,'Difficulty modal outside viewport: '+JSON.stringify(geometry));
+    assert(geometry.scrollTop===0,'Difficulty should not require scrolling to see choices');
+    for(const b of geometry.controls)assert(b.hit&&b.inside&&b.height>=44&&b.left>=0&&b.right<=viewport.width+1,'Difficulty control clipped or covered at '+viewport.width+'x'+viewport.height+': '+JSON.stringify(geometry));
+   };
+   await verifyDifficulty();
+   await fs.mkdir(path.join(root,'art-test-shots'),{recursive:true});
+   await page.screenshot({path:path.join(root,'art-test-shots','difficulty-'+viewport.width+'x'+viewport.height+'.png')});
+   await page.locator('#chooseHard').click();
+   assert.match(await page.locator('#modalTitle').innerText(),/Hard Mode/);
+   await page.locator('#guardianBack').click();
+   await verifyDifficulty();
    await page.locator('#chooseRegular').click();
    assert(await page.locator('#guardianPicker').isVisible(),'Guardian preparation missing');
    const experiment=page.locator('#levelOptions .level-choice:not(:disabled)').first();
