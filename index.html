@@ -657,13 +657,23 @@ body[data-era] .region-name{color:var(--era-deep)}
 /* UX audit: a fixed launch zone outside the only preparation scroller. */
 #prepContent{display:none;width:100%;min-width:0}
 #launchFooter{width:100%;display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:8px}
-#overlay.preparing .modal{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;max-height:100%!important;min-height:0!important;overflow:hidden!important;padding:12px!important}
+#overlay.preparing .modal{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;height:min(680px,100%);max-height:100%!important;min-height:0!important;overflow:hidden!important;padding:12px!important}
+/* Difficulty is a short screen, not the long Guardian list. Keep its intrinsic content height. */
+#overlay.preparing.difficulty-step .modal{height:auto}
+#overlay.preparing.difficulty-step #prepContent{flex:0 1 auto;min-height:0;padding-bottom:8px}
+#overlay.preparing.difficulty-step #difficultyPicker{width:min(420px,100%);margin:6px auto;padding:10px;gap:8px}
+#overlay.preparing.difficulty-step #launchFooter #guardianBack{max-width:100%}
+@media(max-height:480px){
+ #overlay.preparing.difficulty-step #difficultyPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%;gap:6px;margin:3px auto;padding:8px}
+ #overlay.preparing.difficulty-step #difficultyPicker p{grid-column:1/-1;margin:3px 0}
+ #overlay.preparing.difficulty-step .difficulty-choice{min-width:0;min-height:64px!important;padding:8px!important;gap:6px}
+}
+@media(max-height:480px) and (max-width:400px){#overlay.preparing.difficulty-step #difficultyPicker{grid-template-columns:1fr}}
 /* The old #overlay .modal block rule is !important. Keep the prep scroller as the sole flexible child so launch stays in view. */
 #overlay.preparing .modal::before{display:none!important}
-#overlay.preparing #prepContent{flex:1 1 0;min-height:0}
 #overlay.preparing #launchFooter{flex:0 0 auto}
 #overlay.preparing #modes.hidden,#overlay.preparing #play.hidden{display:none!important}
-#overlay.preparing #prepContent{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 14px;scrollbar-width:thin}
+#overlay.preparing #prepContent{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 14px;scrollbar-width:thin}
 #overlay.preparing #levelPicker{order:-1;flex-shrink:0}
 #overlay.preparing #guardianPicker,#overlay.preparing #difficultyPicker{flex-shrink:0}
 #overlay.preparing #guardianOptions{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;grid-auto-rows:minmax(88px,auto);padding-bottom:18px}
@@ -2690,7 +2700,7 @@ function showDifficultyMenu(){
   if(unlocked>(save.level||1)){save.level=unlocked;persist()}
  }
  difficultyStep=true;guardianStep=false;
- $('overlay').classList.add('preparing');$('overlay').classList.remove('hidden');
+ $('overlay').classList.add('preparing','difficulty-step');$('overlay').classList.remove('hidden');
  $('modes').classList.add('hidden');$('levelPicker').classList.add('hidden');$('guardianPicker').classList.add('hidden');$('guardianPicker').style.display='none';
  $('difficultyPicker').classList.remove('hidden');$('guardianBack').classList.remove('hidden');$('guardianBack').textContent='← Back to game modes';
  $('modalTitle').textContent='Choose your Adventure ♡';$('modalBody').textContent='Select a difficulty, then your experiment and Guardian team.';
@@ -2703,7 +2713,7 @@ $('chooseRegular').addEventListener('click',()=>chooseDifficulty('adventure'));
 $('chooseHard').addEventListener('click',()=>chooseDifficulty('hard'));
 let guardianStep=false;
 function openGuardianMenu(){
-  guardianStep=true;difficultyStep=false;$('difficultyPicker').classList.add('hidden');$('play').classList.remove('hidden');$('guardianBack').textContent='← Back';
+  guardianStep=true;difficultyStep=false;$('overlay').classList.remove('difficulty-step');$('difficultyPicker').classList.add('hidden');$('play').classList.remove('hidden');$('guardianBack').textContent='← Back';
   $('overlay').classList.add('preparing');
   
   $('guardianPicker').classList.remove('hidden');
@@ -2719,7 +2729,7 @@ function openGuardianMenu(){
   renderGuardianPicker();
 }
 function begin(){if(guardianStep){const era=scienceEras[selectedEra];if(!Number.isInteger(chosenLevel)||chosenLevel<era.start||chosenLevel>era.end||chosenLevel>clamp(Number(save.level)||1,1,21)){console.error('Experiment launch gate mismatch',{chosenLevel,selectedEra,unlocked:save.level});renderLevelPicker();return;}}inspecting=false;musicWasActive=false;clearCheckpoint();$('overlay').classList.remove('preparing');activeLevel=clamp(chosenLevel,1,save.level||1);guardianStep=false;document.body.classList.remove('menu-open');document.getElementById('supplyPanel').classList.remove('shopping');document.body.classList.remove('shop-open');mode=selected;resetWorld();state='playing';$('overlay').classList.add('hidden');window.PetriPanicExperimentReveal?.show(activeLevel,mode);$('pause').textContent='Ⅱ Pause';updateUI();sound(630);startMusic();saveCheckpoint();if(mode==='adventure')queueStory(activeLevel===1?'intro':'level'+activeLevel)}
-function showMenu(type='menu'){window.PetriPanicExperimentReveal?.clear();$('hardClearCallout')?.remove();$('winNavigation').classList.toggle('hidden',type!=='win');$('overlay').classList.remove('preparing');if(state==='playing'&&(type==='paused'||type==='menu'))saveCheckpoint();if(['win','lose','timeup','challengewin'].includes(type))clearCheckpoint();guardianStep=false;difficultyStep=false;$('difficultyPicker').classList.add('hidden');$('play').classList.remove('hidden');$('levelPicker').classList.add('hidden');$('returnMainMenu').classList.toggle('hidden',type!=='paused');$('guardianBack').classList.add('hidden');$('guardianPicker').classList.add('hidden');$('guardianPicker').style.display='none';document.body.classList.add('menu-open');document.getElementById('supplyPanel').classList.remove('shopping');document.body.classList.remove('shop-open');state=type;$('overlay').classList.remove('hidden');$('modes').classList.toggle('hidden',type!=='menu');let hasSavedProgress=false;try{hasSavedProgress=!!localStorage.getItem('petri-panic-pink-v2')}catch(e){}$('reset').classList.toggle('hidden',type!=='menu'||!hasSavedProgress);$('modalTip').textContent=type==='menu'?'Permanent upgrades and your Living Lab collection save in this browser.':`Mode: ${mode==='trial'?'Time Trial':mode==='challenge'?'Challenge':mode==='lab'?'Living Lab':mode==='hard'?'Hard Adventure':'Adventure'}`;
+function showMenu(type='menu'){window.PetriPanicExperimentReveal?.clear();$('hardClearCallout')?.remove();$('winNavigation').classList.toggle('hidden',type!=='win');$('overlay').classList.remove('preparing','difficulty-step');if(state==='playing'&&(type==='paused'||type==='menu'))saveCheckpoint();if(['win','lose','timeup','challengewin'].includes(type))clearCheckpoint();guardianStep=false;difficultyStep=false;$('difficultyPicker').classList.add('hidden');$('play').classList.remove('hidden');$('levelPicker').classList.add('hidden');$('returnMainMenu').classList.toggle('hidden',type!=='paused');$('guardianBack').classList.add('hidden');$('guardianPicker').classList.add('hidden');$('guardianPicker').style.display='none';document.body.classList.add('menu-open');document.getElementById('supplyPanel').classList.remove('shopping');document.body.classList.remove('shop-open');state=type;$('overlay').classList.remove('hidden');$('modes').classList.toggle('hidden',type!=='menu');let hasSavedProgress=false;try{hasSavedProgress=!!localStorage.getItem('petri-panic-pink-v2')}catch(e){}$('reset').classList.toggle('hidden',type!=='menu'||!hasSavedProgress);$('modalTip').textContent=type==='menu'?'Permanent upgrades and your Living Lab collection save in this browser.':`Mode: ${mode==='trial'?'Time Trial':mode==='challenge'?'Challenge':mode==='lab'?'Living Lab':mode==='hard'?'Hard Adventure':'Adventure'}`;
 let title='Welcome to the Pink Lab!',body='Keep your dish thriving, raise tiny creatures and protect them from mold. Choose how to play!',action='Play Adventure',icon='🌸🦠🌸';
 if(type==='paused'){
  title='Taking a tiny break?';body='Everything is frozen exactly where you left it.';
