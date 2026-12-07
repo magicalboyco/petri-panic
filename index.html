@@ -685,6 +685,9 @@ body[data-era] .region-name{color:var(--era-deep)}
 .buy em::before{content:'✦ ';color:inherit}
 .guardian-choice small{overflow-wrap:anywhere;white-space:normal!important}
 .guardian-choice{min-height:88px}
+button:focus-visible,summary:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:3px solid #66234c!important;outline-offset:3px!important}
+#guardianSlotsLabel{color:#66234c}
+#guardianOptions .guardian-choice:focus-visible,#levelOptions .level-choice:focus-visible{outline-offset:-4px!important}
 @media(max-height:480px){#overlay.preparing #modalBody{display:none}#overlay.preparing .modal{padding:7px!important}}
 
 </style></head>
@@ -2514,6 +2517,7 @@ function unlockedSlots(){return (save.level||1)>=15?3:(save.level||1)>=8?2:1}
 function chosenGuardians(){let a=Array.isArray(save.selectedGuardians)?save.selectedGuardians:[];if(!a.length&&save.selectedGuardian&&save.selectedGuardian!=='none')a=[save.selectedGuardian];return a.filter(id=>guardianUnlocked(id)).slice(0,unlockedSlots())}
 function renderGuardianPicker(){
  const options=$('guardianOptions'),slots=$('guardianSlotDisplay');if(!options||!slots)return;
+ const focusedGuardian=options.contains(document.activeElement)?document.activeElement.dataset.guardianId:null;
  let chosen=chosenGuardians();save.selectedGuardians=chosen;
  $('guardianSlotsLabel').textContent='✨ Your Guardians · '+chosen.length+' / '+unlockedSlots()+' slots';
  slots.innerHTML='';
@@ -2521,7 +2525,7 @@ function renderGuardianPicker(){
  el.innerHTML=i>=unlockedSlots()?'🔒 Slot '+(i+1)+(i===1?' · level 8':' · level 15'):chosen[i]?'Slot '+(i+1)+' · '+(keeperPortraitHTML(chosen[i],0,26)||guardianCatalog.find(x=>x.id===chosen[i]).icon)+' '+guardianCatalog.find(x=>x.id===chosen[i]).name:'♡ Slot '+(i+1)+' · Empty';slots.appendChild(el)}
  options.innerHTML='';
  for(const g of guardianCatalog){const owned=guardianUnlocked(g.id),selected=chosen.includes(g.id),button=document.createElement('button');
- button.type='button';button.className='guardian-choice'+(selected?' chosen':'')+(owned?'':' locked');
+ button.type='button';button.dataset.guardianId=g.id;button.className='guardian-choice'+(selected?' chosen':'')+(owned?'':' locked');
  button.disabled=!owned;button.setAttribute('aria-pressed',String(selected));
  const tint=(GUARDIAN_LOOKS[g.id]||GUARDIAN_LOOKS.bouncer).body;
  button.style.setProperty('--g-tone',tint);
@@ -2529,6 +2533,7 @@ function renderGuardianPicker(){
  button.style.setProperty('--g-clip',galleryShapes[g.id]||'none');
  button.innerHTML='<span class="guardian-face">'+(keeperPortraitHTML(g.id,0,59)||(owned?g.icon:'✦'))+'</span><span class="guardian-copy"><strong>'+g.name+'</strong><small>'+g.detail+'</small><small>'+(owned?(selected?'✓ Slot '+(chosen.indexOf(g.id)+1):'Tap to equip'):'🔒 Unlock at experiment '+g.level)+'</small></span>';
  button.addEventListener('click',()=>{let next=chosenGuardians();if(next.includes(g.id))next=next.filter(x=>x!==g.id);else if(next.length<unlockedSlots())next.push(g.id);else{next.shift();next.push(g.id)}save.selectedGuardians=next;save.selectedGuardian=next[0]||'none';persist();renderGuardianPicker()});options.appendChild(button)}
+ if(focusedGuardian)options.querySelector('[data-guardian-id="'+focusedGuardian+'"]')?.focus({preventScroll:true});
 }
 // Science eras are horizontally swipeable; unlocked experiments remain replayable.
 const scienceEras=[
@@ -2547,7 +2552,7 @@ function setEra(index){
  renderLevelPicker();updateUI();
 }
 function renderLevelPicker(){
- const wrap=$('levelOptions');if(!wrap)return;wrap.innerHTML='';
+ const wrap=$('levelOptions');if(!wrap)return;const focusedLevel=wrap.contains(document.activeElement)?document.activeElement.dataset.experiment:null;wrap.innerHTML='';
  const unlockedLevel=clamp(Number(save.level)||1,1,21);
  const era=scienceEras[selectedEra];
  chosenLevel=era.start<=unlockedLevel?clamp(chosenLevel,era.start,Math.min(era.end,unlockedLevel)):clamp(chosenLevel,1,unlockedLevel);
@@ -2561,12 +2566,14 @@ function renderLevelPicker(){
  $('eraPrev').disabled=selectedEra===0;$('eraNext').disabled=selectedEra===scienceEras.length-1;
  $('eraDots').innerHTML=scienceEras.map((v,i)=>'<span class="'+(i===selectedEra?'active ':'')+(v.start>(save.level||1)?'locked':'')+'">●</span>').join('');
  for(let i=era.start;i<=era.end;i++){const b=document.createElement('button'),unlocked=i<=unlockedLevel;
- b.type='button';b.disabled=!unlocked;b.className='level-choice'+(i===chosenLevel?' chosen':'')+(unlocked?'':' locked')+(save.hardWins?.includes(i)?' hard-cleared':'');
+ b.type='button';b.dataset.experiment=String(i);b.disabled=!unlocked;b.className='level-choice'+(i===chosenLevel?' chosen':'')+(unlocked?'':' locked')+(save.hardWins?.includes(i)?' hard-cleared':'');
  b.innerHTML=unlocked?String(i).padStart(2,'0')+(save.hardWins?.includes(i)?'<span class="level-hard-clear">🏅 HARD</span>':''):'🔒';
  b.title=unlocked?'Play experiment '+i:'Complete earlier experiments to unlock';
  b.setAttribute('aria-label',unlocked?'Play experiment '+i+(save.hardWins?.includes(i)?', Hard Mode cleared':''):'Experiment '+i+' locked');
+ b.setAttribute('aria-pressed',String(unlocked&&i===chosenLevel));
  b.onclick=()=>{chosenLevel=i;renderLevelPicker();updateUI()};
  wrap.appendChild(b)}
+ if(focusedLevel)wrap.querySelector('[data-experiment="'+focusedLevel+'"]:not(:disabled)')?.focus({preventScroll:true});
 }
 $('eraPrev').addEventListener('click',()=>setEra(selectedEra-1));
 $('eraNext').addEventListener('click',()=>setEra(selectedEra+1));
@@ -3664,7 +3671,21 @@ $('shopClose').addEventListener('click',()=>{
  if(window.matchMedia('(max-width: 880px)').matches)$('shopToggle').focus({preventScroll:true});
 });$('inspectToggle').addEventListener('click',()=>{if(state!=='playing')return;inspecting=!inspecting;$('inspectToggle').setAttribute('aria-pressed',String(inspecting));$('inspectToggle').classList.toggle('selected',inspecting);message(inspecting?'🔎 Tap a Glob to see its personality, health and growth.':'Back to feeding mode 💧',3)});$('globInspectClose').addEventListener('click',closeGlobDetails);$('guardianToggle').addEventListener('click',()=>{if(state!=='playing')return;renderCollection();$('guardianCollection').classList.remove('hidden');state='guardian-roster'});$('closeCollection').addEventListener('click',closeGuardianCollection);$('helpButton').addEventListener('click',openHelp);$('closeHelp').addEventListener('click',closeHelp);$('play').addEventListener('click',()=>{if(state==='paused'){pause()}else if(difficultyStep){return}else if(guardianStep&&$('play').disabled){message('That science era has not been unlocked yet!',2)}else if(state==='menu'&&(selected==='adventure'||selected==='hard')&&!guardianStep){showDifficultyMenu()}else if(state==='win'&&!guardianStep){openGuardianMenu()}else begin()});$('winReplay').addEventListener('click',()=>{if(state!=='win')return;chosenLevel=activeLevel;openGuardianMenu()});$('winChangeMode').addEventListener('click',()=>{if(state!=='win')return;showMenu('menu');showDifficultyMenu()});$('guardianBack').addEventListener('click',()=>{if(guardianStep)showDifficultyMenu();else showMenu('menu')});$('continueRun').addEventListener('click',continueCheckpoint);$('returnMainMenu').addEventListener('click',()=>{if(state==='paused'){showMenu('menu');$('pause').textContent='☰ Menu';}});$('pause').addEventListener('click',()=>{if(state==='playing')pause();else if(state==='paused')pause();else showMenu('menu')});
 for(const m of document.querySelectorAll('[data-mode]'))m.addEventListener('click',()=>{selected=m.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===m));$('modalTip').textContent=selected==='hard'?'Hard Mode: More invasions, hungrier Globs, shorter-lived BioBits, rising shop prices. Collect 3 DNA.':selected==='challenge'?'Challenge: 45 droplets and 2 minutes of survival.':selected==='lab'?'No enemies here. Just raise happy little Globs.':selected==='trial'?'You have 3 minutes to earn as many points as possible.':'Collect all three DNA fragments to complete the experiment.';$('play').textContent=({adventure:'Play Adventure',trial:'Play Time Trial',challenge:'Play Challenge',lab:'Play Living Lab'})[selected]||'Play Adventure';$('play').disabled=false;if(selected==='adventure')chosenLevel=clamp(Number(save.level)||1,1,21)});
-const dnaCheat=$('dnaCheat');dnaCheat.addEventListener('click',()=>purchase('dna',true));dnaCheat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();purchase('dna',true)}});for(const b of document.querySelectorAll('[data-buy]'))b.addEventListener('click',()=>purchase(b.dataset.buy));$('mute').addEventListener('click',()=>{audioOn=!audioOn;if(audioOn)audioInit();applyAudioSettings();$('mute').textContent=audioOn?'🔊 Sound on':'🔇 Sound off';audioStatus(audioOn?'🎵 Tap Test sound to check audio':'🔇 Audio muted')});$('testAudio').addEventListener('click',testAudio);for(const [id,key] of [['musicVolume','music'],['effectVolume','effects']])$(''+id).addEventListener('input',e=>{audioSettings[key]=Number(e.target.value)/100;applyAudioSettings()});$('reset').addEventListener('click',()=>{if(confirm('Reset your permanent upgrades and Living Lab records?')&&confirm('This permanently deletes your progress on this browser. Continue?')){storySeen={};storySave();save={nutrition:0,regen:0,zap:0,slots:1,lab:0,level:1,hardWins:[],scuttleUnlocked:false,selectedGuardian:'none',selectedGuardians:[]};chosenLevel=1;activeLevel=1;clearCheckpoint();persist();refreshContinueButton();renderGuardianPicker();$('modalTip').textContent='Progress reset. Fresh start!'}});document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Escape')&&storyCurrent){e.preventDefault();storyAdvance(true);return}if(e.code==='Space'||e.code==='Escape'){e.preventDefault();pause()}const keys=['glob','scuttle','nutrition','regen','zap','star','revive','dna'];if(/^Digit[1-8]$/.test(e.code))purchase(keys[Number(e.code.slice(5))-1])});
+const dnaCheat=$('dnaCheat');dnaCheat.addEventListener('click',()=>purchase('dna',true));dnaCheat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();purchase('dna',true)}});for(const b of document.querySelectorAll('[data-buy]'))b.addEventListener('click',()=>purchase(b.dataset.buy));$('mute').addEventListener('click',()=>{audioOn=!audioOn;if(audioOn)audioInit();applyAudioSettings();$('mute').textContent=audioOn?'🔊 Sound on':'🔇 Sound off';audioStatus(audioOn?'🎵 Tap Test sound to check audio':'🔇 Audio muted')});$('testAudio').addEventListener('click',testAudio);for(const [id,key] of [['musicVolume','music'],['effectVolume','effects']])$(''+id).addEventListener('input',e=>{audioSettings[key]=Number(e.target.value)/100;applyAudioSettings()});$('reset').addEventListener('click',()=>{if(confirm('Reset your permanent upgrades and Living Lab records?')&&confirm('This permanently deletes your progress on this browser. Continue?')){storySeen={};storySave();save={nutrition:0,regen:0,zap:0,slots:1,lab:0,level:1,hardWins:[],scuttleUnlocked:false,selectedGuardian:'none',selectedGuardians:[]};chosenLevel=1;activeLevel=1;clearCheckpoint();persist();refreshContinueButton();renderGuardianPicker();$('modalTip').textContent='Progress reset. Fresh start!'}});document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+ const control=e.target instanceof Element&&e.target.closest('button,input,select,textarea,summary,a[href],[role=button],[contenteditable=true]');
+ // Never steal native keyboard activation or range/input keys.
+ if(e.code!=='Escape'&&control)return;
+ if(e.code==='Escape'){
+  if(storyCurrent){e.preventDefault();storyAdvance(true);return}
+  if(!$('helpOverlay').classList.contains('hidden')){e.preventDefault();closeHelp();$('helpButton').focus({preventScroll:true});return}
+  if(!$('guardianCollection').classList.contains('hidden')){e.preventDefault();closeGuardianCollection();$('guardianToggle').focus({preventScroll:true});return}
+  if(!$('globInspectOverlay').classList.contains('hidden')){e.preventDefault();closeGlobDetails();$('inspectToggle').focus({preventScroll:true});return}
+ }
+ if(e.code==='Space'&&storyCurrent){e.preventDefault();storyAdvance(true);return}
+ if((e.code==='Space'||e.code==='Escape')&&(state==='playing'||state==='paused')){e.preventDefault();pause();return}
+ const keys=['glob','scuttle','nutrition','regen','zap','star','revive','dna'];if(state==='playing'&&/^Digit[1-8]$/.test(e.code))purchase(keys[Number(e.code.slice(5))-1])
+});
 // Rare star pickup must trigger on click, not BioBits collection.
 const originalClick=click;click=function(x,y){if(state==='playing'){let star=bubbles.find(b=>b.star&&!b.gone&&distance(b,{x,y})<35);if(star){star.gone=true;starTime=15;emit(x,y,'#ffdd69',30);message('RARE STAR CELL! Sparkle power activated! 🌟',4);sound(990);return}}originalClick(x,y)};
 // An iPad document preview can render HTML while blocking scripts entirely.
