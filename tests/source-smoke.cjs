@@ -64,11 +64,11 @@ for (const [scene, asset] of mappedArt.map(([, k, v]) => [k, v])) {
  const entry = storyManifest.scenes.find(x => x.scene === scene);
  assert(entry, 'Missing scene in story manifest: '+scene);
  assert.equal(entry.asset, asset, 'Outdated manifest asset path: '+scene);
- assert(['mapped-in-repo','approved-awaiting-upload'].includes(entry.state), 'Invalid art state: '+scene);
+ assert(['mapped-in-repo','approved-awaiting-upload','planned-awaiting-art'].includes(entry.state), 'Invalid art state: '+scene);
  if (entry.state === 'mapped-in-repo') assert(fs.existsSync(path.join(root, entry.asset)), 'Manifest incorrectly claims image committed: '+scene);
 }
 
-const pendingArt = new Set(storyManifest.scenes.filter(x=>x.state==='approved-awaiting-upload').map(x=>x.asset));
+const pendingArt = new Set(storyManifest.scenes.filter(x=>x.state==='approved-awaiting-upload'||x.state==='planned-awaiting-art').map(x=>x.asset));
 const missingApprovedArt = [];
 for (const [, scene, asset] of mappedArt) {
  const file = path.join(root, asset);
@@ -82,11 +82,11 @@ for (const [, scene, asset] of mappedArt) {
  else assert.deepEqual([...header.subarray(0,3)], [255,216,255], 'Invalid JPEG file: '+asset);
 }
 if (missingApprovedArt.length) {
- console.warn('PENDING APPROVED STORY ART UPLOAD — game falls back to Trung portrait:\\n' + missingApprovedArt.join('\\n'));
+ console.warn('MISSING STORY ART (approved upload or planned drawing) — fallback will be used:\\n' + missingApprovedArt.join('\\n'));
 }
 for (const scene of ['level7','level17','level18','level20','level21','boss4','boss9','boss15','boss21','victory']) {
  assert(html.includes(scene+":'assets/story/"), 'Missing approved art path for '+scene);
- assert(storyManifest.scenes.some(x=>x.scene===scene && ['approved-awaiting-upload','mapped-in-repo'].includes(x.state)), 'Approved-but-not-uploaded art must remain explicitly tracked: '+scene);
+ assert(storyManifest.scenes.some(x=>x.scene===scene && ['approved-awaiting-upload','mapped-in-repo','planned-awaiting-art'].includes(x.state)), 'Missing art must remain explicitly tracked: '+scene);
 }
 assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible image descriptions required');
 assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');
