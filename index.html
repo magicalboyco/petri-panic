@@ -657,8 +657,13 @@ body[data-era] .region-name{color:var(--era-deep)}
 /* UX audit: a fixed launch zone outside the only preparation scroller. */
 #prepContent{display:none;width:100%;min-width:0}
 #launchFooter{width:100%;display:flex;flex-shrink:0;align-items:center;justify-content:center;gap:8px}
-#overlay.preparing .modal{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)!important;min-height:0;overflow:hidden!important;padding:12px!important}
-#overlay.preparing #prepContent{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 14px;scrollbar-width:thin}
+#overlay.preparing .modal{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;max-height:100%!important;min-height:0!important;overflow:hidden!important;padding:12px!important}
+/* The old #overlay .modal block rule is !important. Keep the prep scroller as the sole flexible child so launch stays in view. */
+#overlay.preparing .modal::before{display:none!important}
+#overlay.preparing #prepContent{flex:1 1 0;min-height:0}
+#overlay.preparing #launchFooter{flex:0 0 auto}
+#overlay.preparing #modes.hidden,#overlay.preparing #play.hidden{display:none!important}
+#overlay.preparing #prepContent{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 14px;scrollbar-width:thin}
 #overlay.preparing #levelPicker{order:-1;flex-shrink:0}
 #overlay.preparing #guardianPicker,#overlay.preparing #difficultyPicker{flex-shrink:0}
 #overlay.preparing #guardianOptions{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;grid-auto-rows:minmax(88px,auto);padding-bottom:18px}
