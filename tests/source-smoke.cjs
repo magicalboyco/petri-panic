@@ -90,7 +90,9 @@ for (const scene of ['level7','level17','level18','level20','level21','boss4','b
 }
 assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible image descriptions required');
 assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');
-assert(html.includes("img.src='professor-trung.svg'"),'Missing-art fallback must be safe');
+assert(html.includes("pic.replaceChildren();pic.hidden=true"),'Missing art must collapse the image frame');
+assert(!html.includes("img.src='professor-trung.svg'"),'Missing scenes must not substitute unrelated portrait art');
+assert(html.includes('.story-note:empty{display:none}'),'Empty story notes must not reserve layout space');
 
 assert(html.includes('PetriPanicCreatureArt.preview(ctx,variant,0,true'), 'Missing boss art must use the original live creature renderer, not unrelated Trung portrait');
 assert(html.includes("boss21:'omega'"), 'Omega Bloom story call must show correct original boss design');
