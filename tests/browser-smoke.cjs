@@ -282,6 +282,23 @@ const server=createServer(async(req,res)=>{
    }
   }
 
+  // Finale credits must display the approved photograph/sticker asset and all names.
+  for(const viewport of [{width:390,height:844},{width:1280,height:720},{width:844,height:390}]){
+   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   await page.evaluate(()=>queueStory('victory','win'));
+   for(let n=0;n<4;n++)await page.locator('#storyNext').click();
+   assert(await page.locator('.credits-page').isVisible(),'Dedicated victory credits page missing');
+   assert.equal(await page.locator('#creditsNames').innerText(),'Trung Ho\nJonathan Joyner\nScott Shannon');
+   await page.waitForFunction(()=>{const i=document.querySelector('#storyPicture img');return i?.complete&&i.naturalWidth>0});
+   const picture=await page.locator('#storyPicture img').evaluate(i=>({src:i.getAttribute('src'),naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight}));
+   assert.equal(picture.src,'assets/story/credits-scott-trung.webp');
+   assert(picture.naturalWidth>=1200&&picture.naturalHeight>=650,'Credits art must be high resolution');
+   await page.screenshot({path:path.join(root,'art-test-shots','credits-'+viewport.width+'.png')});
+   await page.locator('#storyNext').click();
+   assert(await page.locator('#storyScreen').isHidden(),'Credits must return to game');
+   await page.close();
+  }
   // Shared Keeper vector art and phone-size signature samples.
   for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
