@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const types = { '.html':'text/html', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.css':'text/css', '.js':'text/javascript' };
+const types = { '.html':'text/html', '.svg':'image/svg+xml', '.webp':'image/webp', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.css':'text/css', '.js':'text/javascript' };
 const server=createServer(async(req,res)=>{
  try {
   const pathname=decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true});
  try {
-  for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){
+  for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:720}]){
    const page=await browser.newPage({viewport, reducedMotion:'reduce'});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -40,7 +40,7 @@ const server=createServer(async(req,res)=>{
     await photo.waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('#storyPicture img')?.complete);
     const image=await photo.evaluate(el=>({src:el.getAttribute('src'),naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight}));
-    assert(image.src.includes('professor-trung.svg'),'Intro must use the established professor portrait until replacement approved');
+    assert(image.src.endsWith('assets/story/intro-1.jpg'),'Approved introduction panel must load; generic fallback is a regression');
     assert(image.naturalWidth>0&&image.naturalHeight>0,'Story image failed to load');
     if(viewport.width!==844){
      await fs.mkdir(path.join(root,'art-test-shots'),{recursive:true});
@@ -153,6 +153,46 @@ const server=createServer(async(req,res)=>{
    await page.close();
   }
  
+  // Test the actual Experiment 20 → 21 unlock and launcher without a long run.
+  // Seed a legitimate prior-progress fixture; use the existing DNA test shortcut.
+  for(const viewport of [{width:1280,height:720},{width:390,height:844},{width:844,height:390}]){
+   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+   await page.addInitScript(()=>localStorage.setItem('petri-panic-pink-v2',JSON.stringify({level:20,lab:19,hardWins:[],selectedGuardians:['scuttle','feeder','growth']})));
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   await page.locator('#play').click();await page.locator('#chooseRegular').click();
+   assert.match(await page.locator('#play').innerText(),/Start Experiment 20/);
+   const visibleFooter=async()=>{
+    const r=await page.locator('#play').boundingBox();
+    assert(r&&r.y>=0&&r.y+r.height<=viewport.height,'Launch control clipped at '+viewport.width+'x'+viewport.height);
+    assert(await page.locator('#play').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'Launch control covered or unreachable');
+   };
+   await visibleFooter();
+   await page.locator('#eraNext').click();
+   assert.equal(await page.locator('#play').isEnabled(),false,'Experiment 21 must remain locked until 20 is cleared');
+   await page.locator('#eraPrev').click();
+   assert.equal(await page.locator('#play').isEnabled(),true);
+   await page.locator('#play').click();
+   if(await page.locator('#storyScreen').isVisible())await page.locator('#storySkip').click();
+   assert(await page.locator('#overlay').isHidden());
+   for(let n=0;n<3;n++)await page.locator('#dnaCheat').click();
+   await page.locator('#overlay').waitFor({state:'visible'});
+   const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('petri-panic-pink-v2')));
+   assert.equal(progress.level,21,'Clearing Experiment 20 must unlock 21');
+   await page.locator('#play').click();
+   assert.match(await page.locator('#eraName').innerText(),/Tomorrow Lab/);
+   assert.match(await page.locator('#play').innerText(),/Start Experiment 21/);
+   assert.equal(await page.locator('#play').isEnabled(),true);
+   await visibleFooter();
+   await page.locator('#play').click();
+   if(await page.locator('#storyScreen').isVisible())await page.locator('#storySkip').click();
+   assert(await page.locator('#overlay').isHidden(),'Tomorrow Lab did not launch');
+   assert.match(await page.locator('#levelNum').innerText(),/21\s*\/\s*21/);
+   assert.equal(errors.length,0,errors.join(' | '));
+   console.log('PASS: Experiment 20 unlocks 21; visible launch and playable finale at '+viewport.width+'x'+viewport.height);
+   await page.close();
+  }
+
   // Shared Keeper vector art and phone-size signature samples.
   for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
