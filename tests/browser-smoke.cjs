@@ -31,7 +31,22 @@ const server=createServer(async(req,res)=>{
    await page.locator('#play').click();
    assert(await page.locator('#difficultyPicker').isVisible(),'Difficulty selection missing');
    await page.locator('#chooseRegular').click();
-   assert(await page.locator('#guardianPicker').isVisible(),'Keeper preparation missing');
+   assert(await page.locator('#guardianPicker').isVisible(),'Guardian preparation missing');
+   const experiment=page.locator('#levelOptions .level-choice:not(:disabled)').first();
+   await experiment.focus();
+   await page.keyboard.press('Space');
+   assert.equal(await experiment.getAttribute('aria-pressed'),'true','Space must activate the focused experiment');
+   assert(await experiment.evaluate(el=>el===document.activeElement),'Experiment selection must preserve keyboard focus');
+   const guardian=page.locator('#guardianOptions .guardian-choice:not(:disabled)').first();
+   if(await guardian.count()){
+    const before=await guardian.getAttribute('aria-pressed');
+    await guardian.focus();
+    await page.keyboard.press('Space');
+    assert.notEqual(await guardian.getAttribute('aria-pressed'),before,'Space must toggle the focused Guardian');
+    assert(await guardian.evaluate(el=>el===document.activeElement),'Guardian selection must preserve keyboard focus');
+    await page.keyboard.press('Space');
+    assert.equal(await guardian.getAttribute('aria-pressed'),before,'Second Space restores initial Guardian choice');
+   }
    await page.locator('#play').click();
    await page.waitForTimeout(350);
    const story=page.locator('#storyScreen');
