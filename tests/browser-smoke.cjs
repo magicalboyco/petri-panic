@@ -80,10 +80,27 @@ const server=createServer(async(req,res)=>{
     const image=await photo.evaluate(el=>({src:el.getAttribute('src'),naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight}));
     assert(image.src.endsWith('assets/story/intro-1.jpg'),'Approved introduction panel must load; generic fallback is a regression');
     assert(image.naturalWidth>0&&image.naturalHeight>0,'Story image failed to load');
+    const framing=await photo.evaluate(el=>{
+      const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),style=getComputedStyle(el);
+      const w=r.width-parseFloat(style.borderLeftWidth)-parseFloat(style.borderRightWidth);
+      const h=r.height-parseFloat(style.borderTopWidth)-parseFloat(style.borderBottomWidth);
+      return {ratioError:Math.abs(w/h-el.naturalWidth/el.naturalHeight),gap:Math.abs(p.width-r.width)+Math.abs(p.height-r.height),emptyNote:getComputedStyle(document.querySelector('#storyNote')).display};
+    });
+    assert(framing.ratioError<.04&&framing.gap<3,'Story frame must fit actual art without letterboxing: '+JSON.stringify(framing));
+    assert.equal(framing.emptyNote,'none','Empty story notes must not occupy space');
     if(viewport.width!==844){
      await fs.mkdir(path.join(root,'art-test-shots'),{recursive:true});
      await page.screenshot({path:path.join(root,'art-test-shots','story-intro-'+viewport.width+'.png')});
     }
+    // Simulate unavailable artwork without relying on a permanently missing file.
+    await page.route('**/assets/story/intro-2.jpg',route=>route.abort());
+    await page.locator('#storyNext').click();
+    await page.waitForFunction(()=>document.querySelector('#storyPicture').hidden);
+    assert.equal(await page.locator('#storyPicture img').count(),0,'Missing story art must not display an unrelated low-res portrait');
+    assert.equal(await page.locator('#storyPicture').getAttribute('data-art-status'),'Illustration awaiting upload');
+    await page.locator('#storyNext').click();
+    await page.waitForFunction(()=>{const i=document.querySelector('#storyPicture img');return i?.complete&&i.naturalWidth>0});
+    assert(await page.locator('#storyPicture').isVisible(),'Next illustrated page must restore the image frame');
     await page.locator('#storySkip').click();
    }
    await page.waitForTimeout(250);
