@@ -248,6 +248,40 @@ const server=createServer(async(req,res)=>{
    await page.close();
   }
 
+  // Reproduce the user's actual story-card screenshots, including portrait and landscape art.
+  for(const viewport of [{width:1140,height:895},{width:425,height:686}]){
+   for(const level of [4,5,6,7,8]){
+    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+    await page.addInitScript(n=>localStorage.setItem('petri-panic-pink-v2',JSON.stringify({level:n,lab:n-1,hardWins:[],selectedGuardians:[]})),level);
+    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+    await page.locator('#play').click();
+    await page.locator('#chooseRegular').click();
+    assert.match(await page.locator('#play').innerText(),new RegExp('Start Experiment 0'+level));
+    await page.locator('#play').click();
+    await page.locator('#storyScreen').waitFor({state:'visible'});
+    await page.waitForFunction(()=>{const p=document.querySelector('#storyPicture');const i=p.querySelector('img');return p.hidden||(i?.complete&&i.naturalWidth>0)});
+    const layout=await page.evaluate(()=>{
+     const p=document.querySelector('#storyPicture'),i=p.querySelector('img');
+     if(p.hidden)return {missing:true,placeholder:!!i,display:getComputedStyle(p).display};
+     const a=p.getBoundingClientRect(),b=i.getBoundingClientRect(),s=getComputedStyle(i);
+     const w=b.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=b.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);
+     return {missing:false,source:i.getAttribute('src'),gap:Math.abs(a.width-b.width)+Math.abs(a.height-b.height),ratioError:Math.abs(w/h-i.naturalWidth/i.naturalHeight),left:b.left,right:b.right,viewport:innerWidth};
+    });
+    if(layout.missing){
+     assert.equal(level,7,'An existing screenshot scene must have an illustration');
+     assert(!layout.placeholder&&layout.display==='none','Missing art must collapse its frame');
+    }else{
+     assert(layout.source.includes('level'+level+'-'),'Wrong story scene: '+layout.source);
+     assert(layout.gap<3&&layout.ratioError<.04&&layout.left>=0&&layout.right<=layout.viewport+1,'Clipped or letterboxed story art: '+JSON.stringify(layout));
+    }
+    await page.screenshot({path:path.join(root,'art-test-shots','story-level'+level+'-'+viewport.width+'.png')});
+    await page.locator('#storySkip').click();
+    assert(await page.locator('#storyScreen').isHidden(),'Story must still dismiss');
+    console.log('PASS: story level '+level+' art layout '+viewport.width+'x'+viewport.height);
+    await page.close();
+   }
+  }
+
   // Shared Keeper vector art and phone-size signature samples.
   for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
