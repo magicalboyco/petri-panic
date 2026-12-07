@@ -92,6 +92,10 @@ assert(html.includes('storyArtAlt[storyCurrent.id]'),'Scene-specific accessible 
 assert(html.includes('Trung and Drake laugh about a vintage Breaker High shirt'),'The Drake page needs accurate image alternative text');
 assert(html.includes("img.src='professor-trung.svg'"),'Missing-art fallback must be safe');
 
+assert(html.includes('PetriPanicCreatureArt.preview(ctx,variant,0,true'), 'Missing boss art must use the original live creature renderer, not unrelated Trung portrait');
+assert(html.includes("boss21:'omega'"), 'Omega Bloom story call must show correct original boss design');
+assert(html.includes('Illustration awaiting upload'), 'Missing story images must be explicitly disclosed');
+assert(html.includes('object-fit:contain;object-position:center'), 'Portrait story art must not crop character faces or story props');
 assert(html.includes('has-scene-art'),'Portrait layout missing');
 assert(html.includes('Cake secured!'),'Cake dialogue must remain coherent');
 const storyJSON=html.match(/const STORY_SCENES=([\s\S]*?);\nconst STORY_KEY=/);
