@@ -282,6 +282,25 @@ const server=createServer(async(req,res)=>{
    }
   }
 
+  // Approved art: actual image, correct page, native framing, navigation.
+  for(const viewport of [{width:390,height:844},{width:1280,height:720},{width:844,height:390}]){
+   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   for(const [scene,names] of Object.entries({"level3":["level3-market-pamela-raccoon"],"level7":["level7-distillery-busker"],"level8":["level8-church-shane-ilya"],"level17":["level17-kensington-forgotten-gift","level17-kensington-avril"],"level18":["level18-bryan-adams"],"level20":["level20-celine-goose-roadblock"],"level21":["level21-keanu-crowd"],"victory":["victory-lab-celebration","victory-great-scott","victory-reunion","victory-anniversary-dinner","victory-skyline","credits-scott-trung"]})){
+    await page.evaluate(id=>{storySeen={};queueStory(id,'win')},scene);
+    for(const name of names){
+     const expected='assets/story/'+name+'.webp';
+     await page.waitForFunction(src=>{const i=document.querySelector('#storyPicture img');return i?.getAttribute('src')===src&&i.complete&&i.naturalWidth>0},expected);
+     const framing=await page.locator('#storyPicture img').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);const w=r.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=r.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);return {error:Math.abs(w/h-el.naturalWidth/el.naturalHeight),gap:Math.abs(p.width-r.width)+Math.abs(p.height-r.height),width:el.naturalWidth}});
+     assert(framing.error<.06&&framing.gap<4&&framing.width>=1400,'Approved image framing failed: '+name+' '+JSON.stringify(framing));
+     if(name==='credits-scott-trung')assert.equal(await page.locator('#storyWords').innerText(),'Trung Ho\nJonathan Joyner\nScott Shannon');
+     await page.locator('#storyNext').click();
+    }
+    if(scene!=='victory'&&await page.locator('#storyScreen').isVisible())await page.locator('#storySkip').click();
+    assert(await page.locator('#storyScreen').isHidden(),'Story must close after completion: '+scene);
+   }
+   await page.close();
+  }
   // Shared Keeper vector art and phone-size signature samples.
   for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});

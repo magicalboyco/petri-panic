@@ -131,3 +131,8 @@ assert(review.includes('assets/js/creature-art.js'),'Creature review must use th
 assert(review.includes('prefers-reduced-motion: reduce'),'Creature preview must support reduced motion');
 
 console.log('PASS: JavaScript parses, required UI elements and era art exist, all 24 Keepers present, checkpoint/boss/feedback contracts intact.');
+
+assert.equal(storyScript.victory.lines.length,6,'Finale must have six distinct pages');
+assert.equal(storyScript.victory.lines[5],'Trung Ho\\nJonathan Joyner\\nScott Shannon'.replace(/\\n/g,'\n'));
+for(const entry of [...storyManifest.scenes,...storyManifest.extraPages].filter(e=>e.sha)){const bytes=fs.readFileSync(path.join(root,entry.asset));assert.equal(bytes.subarray(0,4).toString('ascii'),'RIFF');assert.equal(require('node:crypto').createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),entry.sha,'Approved image bytes changed: '+entry.asset);}
+assert.equal(new Set(storyManifest.extraPages.filter(e=>e.scene==='victory').map(e=>e.asset)).size,6);
