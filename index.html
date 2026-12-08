@@ -436,6 +436,13 @@ body.menu-open{overflow:hidden}
 .story-card .story-place{margin:4px auto}
 .story-card .story-btns{margin-top:8px}
 .story-card .story-btns button{min-height:44px}
+.story-card.credits-page{width:min(720px,100%);padding:clamp(12px,3vw,25px)}
+.story-card.credits-page .story-picture.has-scene-art img{max-height:min(400px,48dvh);border-radius:16px}
+.credits-names{display:grid;gap:5px;margin:10px auto 16px;color:#863e72;font:900 clamp(16px,3.8vw,22px)/1.3 Nunito,sans-serif}
+.credits-names[hidden]{display:none}
+.credits-names span{display:block}
+.credits-page #storyWords{font-size:clamp(20px,4vw,29px);color:#a43e79}
+.credits-page #storyNote{font-size:13px}
 .story-btns{display:flex;justify-content:center;gap:9px}.story-btns button{border:2px solid #bd6f9f;border-bottom-width:5px;background:#f174ad;color:white;border-radius:13px;padding:10px 17px;font:900 15px Nunito,sans-serif}
 .story-btns button:last-child{background:#f6e6f0;color:#915272}
 .final-scene{padding:12px;display:flex;flex-direction:column;gap:12px;transform:rotate(-3deg);font-size:44px}.final-scene strong{font-size:23px}.final-scene span,.final-scene small{font-size:13px}
@@ -720,7 +727,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,[role=button]:foc
 <button class="buy" data-buy="revive"><span class="emoji">🩹</span><span class="desc"><strong>Rescue capsule</strong><small>One emergency baby revive</small></span><em id="cost-revive">130</em></button>
 <button class="buy" data-buy="antidote"><span class="emoji">💊</span><span class="desc"><strong>Antidote</strong><small>Cures poison instantly</small></span><em id="cost-antidote">100</em></button><button class="buy special" data-buy="dna"><span class="emoji">🧬</span><span class="desc"><strong>DNA fragment</strong><small>Collect 3 to finish</small></span><em id="cost-dna">260</em></button>
 </div><hr class="divider"><h2>🔬 Culture notes</h2><div id="notes" class="guide">💧 Tap to drop water. Globs swim to it.<br>💕 Feed to grow: Baby → Grown → Expert.<br>👶 Happy Experts sometimes reproduce.<br>✨ Tap BioBits bubbles to collect them.<br>🦠 Tap viruses; tap mold repeatedly.<br>💗 Feed hurt Globs to heal them.</div><p id="extra" class="note">Permanent upgrades save on this device. In-level creatures and DNA reset between experiments.</p></aside></div><div id="globInspectOverlay" class="collection-overlay hidden" role="dialog" aria-modal="true" aria-label="Glob details"><div class="collection-card"><h2>💗 Meet Your Glob</h2><div id="globInspectDetails" class="glob-inspect-details"></div><button type="button" class="secondary" id="globInspectClose">Back to dish ♡</button></div></div><div id="helpOverlay" class="collection-overlay hidden" role="dialog" aria-modal="true" aria-label="How to play Petri Panic"><div class="collection-card help-card"><h2>💖 How to Play</h2><div class="help-step"><strong>1. 💧 Keep your Globs hydrated</strong><p>Tap the dish to place a droplet. Up to 10 may be active at once. Your Globs swim toward the water and grow stronger.</p></div><div class="help-step"><strong>2. ✨ Catch BioBits</strong><p>BioBits appear as floating reward bubbles. Tap them before they vanish to buy upgrades and DNA. They are not Globs or enemies.</p></div><div class="help-step"><strong>3. 🦠 Know your friendly Globs from contaminants</strong><p>Your goal is to grow the adorable pink Globs—not the things attacking them! Here is what to look for:</p><div class="organism-guide"><div><span class="organism-figure glob">◡</span><strong>💗 Glob: PROTECT</strong><small>Round, pink and smiling. Feed with droplets; do not attack.</small></div><div><span class="organism-figure virus">✹</span><strong>🦠 Virus: TAP</strong><small>Spiky purple invader that can turn red as it weakens. Tap repeatedly.</small></div><div><span class="organism-figure mold">✿</span><strong>🍃 Mold: TAP</strong><small>Green, lumpy contamination. Tap directly until it disappears.</small></div></div><p><b>Tap viruses or mold directly to sterilize them.</b> They may require several taps. Tapping empty dish space instead places water; Guardians can also protect or heal Globs.</p></div><div class="help-step"><strong>4. 🧬 Complete experiments</strong><p>Collect BioBits and buy three DNA fragments. On boss levels, defeat the boss before getting DNA fragment three. The DNA counter gives free DNA during beta testing.</p><p>Choose Adventure → Regular or Hard → Experiment → Guardians. Regular wins unlock levels; Hard wins earn separate badges.</p></div><button class="secondary" type="button" id="closeHelp">Got it! ♡</button></div></div><div id="guardianCollection" class="collection-overlay hidden" role="dialog" aria-modal="true" aria-label="Guardian collection"><div class="collection-card"><h2>🛡️ Guardian Corner</h2><p>Your own adorable lab companions. Unlock them in Adventure, then choose who to bring into each experiment.</p><div id="collectionContents"></div><button type="button" class="secondary" id="closeCollection">Close ♡</button></div></div><div class="footer">⏱️ Shopping never pauses the game · ✨ Tuned BioBits rewards · Touch or mouse: tap to water / collect / zap · Space: pause · 1–8 shop shortcuts · Runs in a single browser file</div></div>
-<div id="storyScreen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="storyHeader"><div class="story-card"><div class="story-header" id="storyHeader">📹 VIDEO CALL · PROFESSOR TRUNG</div><div class="story-place" id="storyPlace"></div><div class="story-picture" id="storyPicture"><span class="story-fallback">👨🏻‍🔬</span></div><p id="storyWords" aria-live="polite"></p><div class="story-note" id="storyNote"></div><div class="story-keepers hidden" id="storyKeepers" aria-label="New Guardians introduced in this video call"></div><div class="story-btns"><button id="storyNext" type="button">Continue ♥</button><button id="storySkip" type="button">Skip</button></div><div class="story-place" id="storyPage"></div></div></div><script src="assets/js/creature-art.js"></script><script src="assets/js/keeper-signature-fx.js"></script><script src="assets/js/petri-juice.js"></script><script src="assets/js/glob-motion.js"></script><script src="assets/js/experiment-reveal.js"></script><script>
+<div id="storyScreen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="storyHeader"><div class="story-card"><div class="story-header" id="storyHeader">📹 VIDEO CALL · PROFESSOR TRUNG</div><div class="story-place" id="storyPlace"></div><div class="story-picture" id="storyPicture"><span class="story-fallback">👨🏻‍🔬</span></div><p id="storyWords" aria-live="polite"></p><div class="story-note" id="storyNote"></div><div class="credits-names" id="creditsNames" hidden><span>Trung Ho</span><span>Jonathan Joyner</span><span>Scott Shannon</span></div><div class="story-keepers hidden" id="storyKeepers" aria-label="New Guardians introduced in this video call"></div><div class="story-btns"><button id="storyNext" type="button">Continue ♥</button><button id="storySkip" type="button">Skip</button></div><div class="story-place" id="storyPage"></div></div></div><script src="assets/js/creature-art.js"></script><script src="assets/js/keeper-signature-fx.js"></script><script src="assets/js/petri-juice.js"></script><script src="assets/js/glob-motion.js"></script><script src="assets/js/experiment-reveal.js"></script><script>
 (function(){'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');const W=900,H=620;const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let save={nutrition:0,regen:0,zap:0,slots:1,lab:0,level:1,hardWins:[],scuttleUnlocked:false,selectedGuardian:'none',selectedGuardians:[]};try{const s=JSON.parse(localStorage.getItem('petri-panic-pink-v2'));if(s)save={...save,...s}}catch(e){}function persist(){try{localStorage.setItem('petri-panic-pink-v2',JSON.stringify(save))}catch(e){}}
@@ -2152,6 +2159,8 @@ function storyRenderKeepers(){
 
 function storyRender(){
  const event=STORY_SCENES[storyCurrent.id],final=storyCurrent.id==='victory';
+ $('storyScreen').querySelector('.story-card').classList.remove('credits-page');
+ $('creditsNames').hidden=true;
  $('storyHeader').textContent=final?'♥ PINK LABORATORIES · THE END':'📹 VIDEO CALL · PROFESSOR TRUNG';
  const specialPlaces={level15:{3:'Maple Leaf Square · Jurassic Park'},level16:{3:'Kensington Market · cheese stand'}};
  $('storyPlace').textContent=specialPlaces[storyCurrent.id]?.[storyLine]||event.place;
@@ -2246,9 +2255,33 @@ function storyRender(){
   pic.replaceChildren(img);img.src=artwork;
  }
 }
+function renderVictoryCredits(){
+ const card=$('storyScreen').querySelector('.story-card'),pic=$('storyPicture');
+ card.classList.add('credits-page');
+ $('storyHeader').textContent='♥ PETRI PANIC · THE PINK LAB';
+ $('storyPlace').textContent='Credits';
+ $('storyWords').textContent='With love, from Pink Laboratories';
+ $('storyNote').textContent='Thank you for playing all 21 experiments!';
+ $('creditsNames').hidden=false;
+ $('storyKeepers').classList.add('hidden');
+ $('storyPage').textContent='';
+ $('storySkip').hidden=true;
+ $('storyNext').textContent='Back to the lab ♥';
+ pic.hidden=false;pic.classList.remove('boss-preview','ending');pic.classList.add('has-scene-art');delete pic.dataset.artStatus;
+ const img=document.createElement('img');
+ img.alt='Anniversary photograph of Scott and Trung, flanked by their illustrated chibi stickers, with pink hearts.';
+ img.addEventListener('error',()=>{if(img.isConnected){pic.replaceChildren();pic.hidden=true;pic.dataset.artStatus='Credits illustration missing'}});
+ pic.replaceChildren(img);img.src='assets/story/credits-scott-trung.webp';
+ card.scrollTop=0;
+ $('storyNext').focus({preventScroll:true});
+}
 function storyAdvance(skip=false){
  if(!storyCurrent)return;
- if(!skip&&storyLine<STORY_SCENES[storyCurrent.id].lines.length-1){storyLine++;storyRender();return}
+ const count=STORY_SCENES[storyCurrent.id].lines.length;
+ if(storyCurrent.id==='victory'&&storyLine<count&&(skip||storyLine===count-1)){
+  storyLine=count;renderVictoryCredits();return
+ }
+ if(!skip&&storyLine<count-1){storyLine++;storyRender();return}
  const id=storyCurrent.id;storySeen[id]=true;storySave();
  if(storyResume==='playing')state='playing';
  if(id==='victory'){$('modalBody').textContent='You saved the lab and Trung made it to dinner with Scott! Thank you for keeping Pink Laboratories safe!'}
