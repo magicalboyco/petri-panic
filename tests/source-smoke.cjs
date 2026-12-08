@@ -47,7 +47,9 @@ for(const name of scenes){
  assert(fs.existsSync(file),'Missing Toronto illustration: '+name);
  const header=fs.readFileSync(file).subarray(0,3);
  assert.deepEqual([...header],[255,216,255],'Invalid JPEG file for '+name);
- assert(html.includes("assets/story/"+name+".jpg"),'Story art not mapped to scene: '+name);
+ const currentAsset=({'level3-market-raccoon':'level3-market-pamela-raccoon.webp','level8-church-shane-ilya':'level8-church-shane-ilya.webp'})[name]||name+'.jpg';
+ assert(html.includes("assets/story/"+currentAsset),'Story art not mapped to scene: '+currentAsset);
+ assert(fs.existsSync(path.join(root,'assets/story',currentAsset)),'Current Toronto illustration missing: '+currentAsset);
 }
 // Every story mapping must have a readable art file. The two newly approved
 // images are intentionally staged until their source binaries are uploaded;
