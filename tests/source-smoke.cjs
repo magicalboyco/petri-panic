@@ -131,3 +131,8 @@ assert(review.includes('assets/js/creature-art.js'),'Creature review must use th
 assert(review.includes('prefers-reduced-motion: reduce'),'Creature preview must support reduced motion');
 
 console.log('PASS: JavaScript parses, required UI elements and era art exist, all 24 Keepers present, checkpoint/boss/feedback contracts intact.');
+
+assert(html.includes("final&&storyLine===0?'assets/story/victory-lab-celebration.webp'"),'Approved lab celebration must be first victory page');
+const labVictory=storyManifest.extraPages.find(x=>x.scene==='victory'&&x.lineIndex===0);
+assert.equal(labVictory?.asset,'assets/story/victory-lab-celebration.webp');
+assert.equal(fs.readFileSync(path.join(root,labVictory.asset)).subarray(0,4).toString('ascii'),'RIFF','Victory celebration must be actual WebP');

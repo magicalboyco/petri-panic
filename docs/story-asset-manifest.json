@@ -154,6 +154,16 @@
       "lineIndex": "penultimate",
       "asset": "assets/story/victory-great-scott.jpg",
       "state": "mapped-in-repo"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 0,
+      "asset": "assets/story/victory-lab-celebration.webp",
+      "state": "mapped-in-repo",
+      "location": "Pink Laboratories · Victory celebration",
+      "approval": "User approved 2026-12-08",
+      "width": 1536,
+      "height": 1024
     }
   ],
   "unillustratedSceneIds": [

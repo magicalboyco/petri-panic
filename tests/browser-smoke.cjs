@@ -282,6 +282,22 @@ const server=createServer(async(req,res)=>{
    }
   }
 
+  // Approved victory illustration must load at the correct story page.
+  for(const viewport of [{width:390,height:844},{width:1280,height:720},{width:844,height:390}]){
+   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   await page.evaluate(()=>queueStory('victory','win'));
+   await page.locator('#storyScreen').waitFor({state:'visible'});
+   await page.waitForFunction(()=>{const i=document.querySelector('#storyPicture img');return i?.complete&&i.naturalWidth>0});
+   const info=await page.locator('#storyPicture img').evaluate(i=>({src:i.getAttribute('src'),w:i.naturalWidth,h:i.naturalHeight,visible:i.getBoundingClientRect().width>0}));
+   assert.deepEqual(info,{src:'assets/story/victory-lab-celebration.webp',w:1536,h:1024,visible:true});
+   assert.match(await page.locator('#storyPlace').innerText(),/Pink Laboratories/);
+   assert.match(await page.locator('#storyWords').innerText(),/21 experiments/);
+   await page.screenshot({path:path.join(root,'art-test-shots','victory-lab-'+viewport.width+'.png')});
+   await page.locator('#storyNext').click();
+   assert.match(await page.locator('#storyPage').innerText(),/2 \/ 4/);
+   await page.close();
+  }
   // Shared Keeper vector art and phone-size signature samples.
   for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});

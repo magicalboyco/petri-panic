@@ -2153,7 +2153,7 @@ function storyRenderKeepers(){
 function storyRender(){
  const event=STORY_SCENES[storyCurrent.id],final=storyCurrent.id==='victory';
  $('storyHeader').textContent=final?'♥ PINK LABORATORIES · THE END':'📹 VIDEO CALL · PROFESSOR TRUNG';
- const specialPlaces={level15:{3:'Maple Leaf Square · Jurassic Park'},level16:{3:'Kensington Market · cheese stand'}};
+ const specialPlaces={victory:{0:'Pink Laboratories · Victory celebration'},level15:{3:'Maple Leaf Square · Jurassic Park'},level16:{3:'Kensington Market · cheese stand'}};
  $('storyPlace').textContent=specialPlaces[storyCurrent.id]?.[storyLine]||event.place;
  $('storyWords').textContent=event.lines[storyLine];
  $('storyPage').textContent=(storyLine+1)+' / '+event.lines.length;
@@ -2197,7 +2197,7 @@ function storyRender(){
   victory:'Trung and Scott toast their anniversary dinner with the Toronto skyline behind them.'
  };
  const scottCameo=false;
- const artwork=storyCurrent.id==='level17'&&storyLine===0?'assets/story/level17-kensington-forgotten-gift.webp':final&&storyLine===event.lines.length-2?'assets/story/victory-great-scott.jpg':storyCurrent.id==='intro'?`assets/story/intro-${Math.min(storyLine+1,5)}.jpg`:storyCurrent.id==='level15'&&storyLine===3?'assets/story/level15-drake-breaker-high.jpg':storyArt[storyCurrent.id];
+ const artwork=final&&storyLine===0?'assets/story/victory-lab-celebration.webp':storyCurrent.id==='level17'&&storyLine===0?'assets/story/level17-kensington-forgotten-gift.webp':final&&storyLine===event.lines.length-2?'assets/story/victory-great-scott.jpg':storyCurrent.id==='intro'?`assets/story/intro-${Math.min(storyLine+1,5)}.jpg`:storyCurrent.id==='level15'&&storyLine===3?'assets/story/level15-drake-breaker-high.jpg':storyArt[storyCurrent.id];
  pic.classList.toggle('has-scene-art',Boolean(artwork));
  pic.classList.remove('boss-preview');pic.hidden=false;delete pic.dataset.artStatus;
  const sceneId=storyCurrent.id;
@@ -2212,11 +2212,12 @@ function storyRender(){
  if(!artwork){textOnly();return}
  {
   const img=document.createElement('img');
-  img.alt=storyCurrent.id==='level17'&&storyLine===0?'Trung walks away from a Kensington Market café, realizing Scott’s wrapped gift is still on the table.':final&&storyLine===event.lines.length-2?'William Shatner appears in a Great Scott cameo before Trung’s anniversary reunion.':storyCurrent.id==='intro'?'Professor Trung introduces the lab and realizes he is late for his anniversary with Scott.':storyCurrent.id==='level15'&&storyLine===3?'Trung and Drake laugh about a vintage Breaker High shirt outside Scotiabank Arena, with Raptors fans and poutine.':storyArtAlt[storyCurrent.id]||event.visual||'Professor Trung on a video call';
+  img.alt=final&&storyLine===0?'Happy pink Globs, Mallow, Wishie, Dewdrop, Sprout and Scuttle celebrate in a Petri dish beneath a glowing 21 out of 21 completion display.':storyCurrent.id==='level17'&&storyLine===0?'Trung walks away from a Kensington Market café, realizing Scott’s wrapped gift is still on the table.':final&&storyLine===event.lines.length-2?'William Shatner appears in a Great Scott cameo before Trung’s anniversary reunion.':storyCurrent.id==='intro'?'Professor Trung introduces the lab and realizes he is late for his anniversary with Scott.':storyCurrent.id==='level15'&&storyLine===3?'Trung and Drake laugh about a vintage Breaker High shirt outside Scotiabank Arena, with Raptors fans and poutine.':storyArtAlt[storyCurrent.id]||event.visual||'Professor Trung on a video call';
   img.loading='eager';
   if(artwork===storyArt[storyCurrent.id]&&["level18","level20","level21","boss4","boss9","boss15","boss21","victory"].includes(storyCurrent.id)){img.style.objectFit='contain';img.style.animation='none';}
   img.addEventListener('error',()=>{
    if(!img.isConnected||storyCurrent?.id!==sceneId)return;
+   if(final&&storyLine===0){textOnly();$('storyNote').textContent='The Globs and Guardians celebrate completing all 21 experiments.';return}
    if(final&&artwork===storyArt.victory){showAnniversaryFallback();return}
    // Boss calls reuse the *actual* gameplay creature renderer while their
    // cinematic stills are missing. Never substitute unrelated lab-coat art.
