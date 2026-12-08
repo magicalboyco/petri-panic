@@ -1,0 +1,22 @@
+# Healing Aid — A little help
+
+**Delivery.** One vertical 4:5 illustration for the optional `regen` Toronto call. Keep story dialogue in the game UI. Use the approved Kensington Market Trung illustration as the likeness and rendering reference. The brief follows Rich Droplets in production order. Players can trigger upgrades in any order.
+
+**Beat.** Trung has dropped his everyday canvas tote. A passing stranger has just caught the handle and lifts it back toward him. Trung bends at the knee, reaches with an open hand, and gives a surprised, grateful smile. The stranger smiles back, one hand on the handle and the other free. The small gesture echoes the lab upgrade’s faster recovery. Keep the scene warm and upbeat.
+
+**Setting.** Berczy Park, 35 Wellington Street East, Toronto, on a mild early-autumn late afternoon. Use the real circular, tiered dog fountain, low basin with sculpted dogs, tree canopy and the historic street wall along the park. Keep sightlines plausible using the City reference photo. A pedestrian with an unbranded takeaway cup and someone seated beside the path provide scale and normal street life. Keep transit out of frame and food incidental. Leave background signage soft and sparse. No celebrity cameo. One dog sculpture provides the background joke.
+
+**Camera and placement.** Eye-level medium-wide two-shot, framed from just below the knee on a natural 40 mm-equivalent perspective. Trung is left of center, stranger right, both in three-quarter view with their eyes and brows visible. The bag handle bridges them at center in open negative space. Put the fountain in the right middle distance and frame the far buildings with foliage. Faces read first, hands and tote second, fountain third. Keep all key shapes within the central 80% so the story card crops cleanly.
+
+**Continuity and design.** Keep Trung’s approved face, skin tone, dark hair, glasses and goatee. Match his established burgundy Toronto outfit to the supplied reference. Give the stranger a teal light jacket, dark trousers and plain shoes. The plain warm canvas tote has one visible handle in the stranger’s grip and no plot-specific contents. Leave flowers, cake, tickets and anniversary gifts out. Use warm cream sunlight, wine reds, dark teal, bronze and cool blue fountain reflections. Render lively expressions, confident linework, crisp cel-shaded forms and detailed masonry, foliage and fabric. Reserve the highest face contrast for Trung.
+
+**Avoid.** Photoreal faces, heavy blur, duplicate hands or people, floating handles, fabricated storefront text, flag or maple-leaf clutter, frightening angles, injury or lab props, and composition echoes of the Shane/Ilya bag scene. The single handoff is the focus.
+
+**Ready-to-use prompt**
+
+Create one vertical 4:5 story illustration for Petri Panic’s optional Healing Aid call using the approved Kensington Market Trung art as the character and style reference. In Toronto’s Berczy Park on a mild early-autumn late afternoon, Professor Trung crouches slightly at frame left with one open hand and smiles in surprised gratitude as an adult passerby in a teal jacket at frame right lifts his dropped plain canvas tote by one handle. Preserve Trung’s exact face, skin tone, hair, glasses, goatee and established burgundy Toronto outfit. Eye-level 40 mm-equivalent medium-wide three-quarter two-shot, with both faces readable, the tote handoff centered and the authentic dark circular tiered dog fountain, low basin with sculpted dogs, trees and historic street wall behind them. Warm sun against teal-blue water reflections, expressive faces, polished vibrant cel shading, richly detailed fabrics and city background, sparse natural street life. Keep the action within the central 80%. No text overlay, celebrity cameo, extra flags, brand marks, lab imagery or anniversary props. Draw anatomically clear hands and a continuous tote handle.
+
+**Next brief.** Sterilizer+ (`zap`), the established Toronto roadwork machine beat, after checking its latest tracker and assets.
+
+**Location sources.** City of Toronto, St. Lawrence Heritage Conservation District plan (fountain photograph): https://www.toronto.ca/wp-content/uploads/2022/01/8f16-CityPlanning-St-Lawrence-Neighbourhood-Heritage-Conservation-District-Plan.pdf#page=80  
+City of Toronto Urban Design Awards jury report (park address and design): https://www.toronto.ca/wp-content/uploads/2019/09/968b-CityPlanning_TUDA2019_JuryReport.pdf#page=22
