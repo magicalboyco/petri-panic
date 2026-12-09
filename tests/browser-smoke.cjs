@@ -293,12 +293,39 @@ const server=createServer(async(req,res)=>{
      await page.waitForFunction(src=>{const i=document.querySelector('#storyPicture img');return i?.getAttribute('src')===src&&i.complete&&i.naturalWidth>0},expected);
      const framing=await page.locator('#storyPicture img').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);const w=r.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=r.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);return {error:Math.abs(w/h-el.naturalWidth/el.naturalHeight),gap:Math.abs(p.width-r.width)+Math.abs(p.height-r.height),width:el.naturalWidth}});
      assert(framing.error<.06&&framing.gap<4&&framing.width>=1400,'Approved image framing failed: '+name+' '+JSON.stringify(framing));
-     if(name==='credits-scott-trung')assert.equal(await page.locator('#storyWords').innerText(),'Trung Ho\nJonathan Joyner\nScott Shannon');
+     if(name==='credits-scott-trung'){
+      assert(await page.locator('#storyCredits').isVisible(),'Credits roll must be visible on finale page six');
+      const roll=page.locator('#creditsViewport');
+      const creditText=await roll.innerText();
+      assert(creditText.includes('Creative Direction & Game Design')&&creditText.includes('Story, Art Direction & Character Design')&&creditText.includes('Beta Testing')&&creditText.includes('Trung Ho')&&creditText.includes('Jonathan Joyner')&&creditText.includes('Scott Shannon'),'Approved credit names and roles missing');
+      assert(await page.locator('#creditsPause').isHidden(),'Reduced motion must disable autoplay');
+      const scroll=await roll.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop});
+      assert(scroll>0,'Reduced-motion credits must remain manually scrollable');
+      await page.locator('#creditsReplay').click();
+      assert.equal(await roll.evaluate(el=>el.scrollTop),0,'Replay must reset credits');
+     }
      await page.locator('#storyNext').click();
     }
     if(scene!=='victory'&&await page.locator('#storyScreen').isVisible())await page.locator('#storySkip').click();
     assert(await page.locator('#storyScreen').isHidden(),'Story must close after completion: '+scene);
    }
+   await page.close();
+  }
+  // Normal-motion credits must auto-scroll and provide pause/replay.
+  {
+   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   await page.evaluate(()=>{storySeen={};queueStory('victory','win')});
+   for(let i=0;i<5;i++)await page.locator('#storyNext').click();
+   await page.waitForFunction(()=>document.querySelector('#creditsViewport').scrollTop>10);
+   await page.locator('#creditsPause').click();
+   const paused=await page.locator('#creditsViewport').evaluate(el=>el.scrollTop);
+   await page.waitForTimeout(300);
+   assert.equal(await page.locator('#creditsViewport').evaluate(el=>el.scrollTop),paused,'Credits must pause');
+   await page.locator('#creditsReplay').click();
+   await page.waitForFunction(()=>document.querySelector('#creditsViewport').scrollTop>10);
+   await page.locator('#storyNext').click();
+   assert(await page.locator('#storyScreen').isHidden(),'Credits exit must dismiss finale');
    await page.close();
   }
   // Shared Keeper vector art and phone-size signature samples.
