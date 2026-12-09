@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
+const storyManifest = require('../docs/story-asset-manifest.json');
 const types = { '.html':'text/html', '.svg':'image/svg+xml', '.webp':'image/webp', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.css':'text/css', '.js':'text/javascript' };
 const server=createServer(async(req,res)=>{
  try {
@@ -12,7 +13,13 @@ const server=createServer(async(req,res)=>{
   const name=pathname==='/'?'index.html':pathname.replace(/^\//,'');
   const file=path.resolve(root,name);
   if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
-  const body=await fs.readFile(file);
+  let body=await fs.readFile(file);
+  // Only the local test server exposes a narrow narrative driver. Production stays private.
+  if(name==='index.html'){
+   const html=body.toString('utf8'),anchor='function startStory(){';
+   assert(html.split(anchor).length===2,'Narrative driver injection anchor changed');
+   body=Buffer.from(html.replace(anchor,`window.__petriStoryTest=Object.freeze({scenes:()=>Object.fromEntries(Object.entries(STORY_SCENES).map(([id,s])=>[id,s.lines.length])),open:id=>{if(storyCurrent)throw Error('Close prior scene first');delete storySeen[id];queueStory(id,'win')}});\n${anchor}`));
+  }
   res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(body);
  }catch(e){res.writeHead(404).end();}
 });
@@ -267,10 +274,8 @@ const server=createServer(async(req,res)=>{
      const w=b.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=b.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);
      return {missing:false,source:i.getAttribute('src'),gap:Math.abs(a.width-b.width)+Math.abs(a.height-b.height),ratioError:Math.abs(w/h-i.naturalWidth/i.naturalHeight),left:b.left,right:b.right,viewport:innerWidth};
     });
-    if(layout.missing){
-     assert.equal(level,7,'An existing screenshot scene must have an illustration');
-     assert(!layout.placeholder&&layout.display==='none','Missing art must collapse its frame');
-    }else{
+    assert(!layout.missing,'A numbered experiment must never silently lose its artwork: '+level);
+    {
      assert(layout.source.includes('level'+level+'-'),'Wrong story scene: '+layout.source);
      assert(layout.gap<3&&layout.ratioError<.04&&layout.left>=0&&layout.right<=layout.viewport+1,'Clipped or letterboxed story art: '+JSON.stringify(layout));
     }
@@ -286,17 +291,33 @@ const server=createServer(async(req,res)=>{
   for(const viewport of [{width:390,height:844},{width:1280,height:720},{width:844,height:390}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
-   for(const [scene,names] of Object.entries({"level3":["level3-market-pamela-raccoon"],"level7":["level7-distillery-busker"],"level8":["level8-church-shane-ilya"],"level17":["level17-kensington-forgotten-gift","level17-kensington-avril"],"level18":["level18-bryan-adams"],"level20":["level20-celine-goose-roadblock"],"level21":["level21-keanu-crowd"],"victory":["victory-lab-celebration","victory-great-scott","victory-reunion","victory-anniversary-dinner","victory-skyline","credits-scott-trung"]})){
-    await page.evaluate(id=>{storySeen={};queueStory(id,'win')},scene);
-    for(const name of names){
-     const expected='assets/story/'+name+'.webp';
-     await page.waitForFunction(src=>{const i=document.querySelector('#storyPicture img');return i?.getAttribute('src')===src&&i.complete&&i.naturalWidth>0},expected);
-     const framing=await page.locator('#storyPicture img').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);const w=r.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=r.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);return {error:Math.abs(w/h-el.naturalWidth/el.naturalHeight),gap:Math.abs(p.width-r.width)+Math.abs(p.height-r.height),width:el.naturalWidth}});
-     assert(framing.error<.06&&framing.gap<4&&framing.width>=1400,'Approved image framing failed: '+name+' '+JSON.stringify(framing));
-     if(name==='credits-scott-trung'){
+   const scenes=await page.evaluate(()=>window.__petriStoryTest.scenes());
+   const entries=new Map(storyManifest.scenes.map(e=>[e.scene,e]));
+   const extras=new Map(storyManifest.extraPages.map(e=>[e.scene+':'+e.lineIndex,e]));
+   const unillustrated=new Set(storyManifest.unillustratedSceneIds);
+   const covered=new Set();
+   for(const [scene,count] of Object.entries(scenes)){
+    await page.evaluate(id=>window.__petriStoryTest.open(id),scene);
+    for(let i=0;i<count;i++){
+     const label=scene+' page '+(i+1)+'/'+count+' at '+viewport.width+'x'+viewport.height;
+     assert.equal(await page.locator('#storyPage').innerText(),(i+1)+' / '+count,label+' page counter');
+     const entry=scene==='intro'?{asset:storyManifest.intro.assets[i],state:'mapped-in-repo'}:extras.get(scene+':'+i)||entries.get(scene);
+     const picture=page.locator('#storyPicture');
+     if(unillustrated.has(scene)){
+      assert(!entry,label+' unexpectedly has artwork but remains on the exception list');
+      assert(await picture.isHidden(),label+' should disclose missing art rather than show unrelated art');
+     }else if(entry?.state==='planned-awaiting-art'&&scene.startsWith('boss')){
+      await page.waitForFunction(()=>document.querySelector('#storyPicture canvas')?.width>0);
+      assert(await picture.isVisible(),label+' boss fallback must render');
+     }else{
+      assert(entry?.state==='mapped-in-repo',label+' missing required asset in manifest');
+      await page.waitForFunction(src=>{const i=document.querySelector('#storyPicture img');return i?.getAttribute('src')===src&&i.complete&&i.naturalWidth>0},entry.asset);
+      const framing=await page.locator('#storyPicture img').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);const w=r.width-parseFloat(s.borderLeftWidth)-parseFloat(s.borderRightWidth),h=r.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth);return {error:Math.abs(w/h-el.naturalWidth/el.naturalHeight),gap:Math.abs(p.width-r.width)+Math.abs(p.height-r.height),width:el.naturalWidth,left:r.left,right:r.right,viewport:innerWidth}});
+      assert(framing.error<.06&&framing.gap<4&&framing.left>=-1&&framing.right<=framing.viewport+1&&(!entry.sha||framing.width>=1400),label+' image framing failed '+JSON.stringify(framing));
+     }
+     if(scene==='victory'&&i===count-1){
       assert(await page.locator('#storyCredits').isVisible(),'Credits roll must be visible on finale page six');
-      const roll=page.locator('#creditsViewport');
-      const creditText=await roll.innerText();
+      const roll=page.locator('#creditsViewport'),creditText=await roll.innerText();
       assert(creditText.includes('Creative Direction & Game Design')&&creditText.includes('Story, Art Direction & Character Design')&&creditText.includes('Beta Testing')&&creditText.includes('Trung Ho')&&creditText.includes('Jonathan Joyner')&&creditText.includes('Scott Shannon'),'Approved credit names and roles missing');
       assert(await page.locator('#creditsPause').isHidden(),'Reduced motion must disable autoplay');
       const scroll=await roll.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop});
@@ -304,18 +325,20 @@ const server=createServer(async(req,res)=>{
       await page.locator('#creditsReplay').click();
       assert.equal(await roll.evaluate(el=>el.scrollTop),0,'Replay must reset credits');
      }
+     covered.add(scene+':'+i);
      await page.locator('#storyNext').click();
     }
-    if(scene!=='victory'&&await page.locator('#storyScreen').isVisible())await page.locator('#storySkip').click();
     assert(await page.locator('#storyScreen').isHidden(),'Story must close after completion: '+scene);
    }
+   assert.equal(covered.size,Object.values(scenes).reduce((sum,n)=>sum+n,0),'Every story page must be exercised');
+   console.log('PASS: '+covered.size+' story pages at '+viewport.width+'x'+viewport.height+'; explicitly tracked exceptions only');
    await page.close();
   }
   // Normal-motion credits must auto-scroll and provide pause/replay.
   {
    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
    await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
-   await page.evaluate(()=>{storySeen={};queueStory('victory','win')});
+   await page.evaluate(()=>window.__petriStoryTest.open('victory'));
    for(let i=0;i<5;i++)await page.locator('#storyNext').click();
    await page.waitForFunction(()=>document.querySelector('#creditsViewport').scrollTop>10);
    await page.locator('#creditsPause').click();
