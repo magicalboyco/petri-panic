@@ -283,11 +283,20 @@ const server=createServer(async(req,res)=>{
   }
 
   // Approved art: actual image, correct page, native framing, navigation.
+  // Expose scene selection in the intercepted test page only. The shipped game
+  // keeps its story queue and state inside the private game script.
+  const gameHtml=await fs.readFile(path.join(root,'index.html'),'utf8');
+  const gameEnd='})();</script></body></html>';
+  assert.equal(gameHtml.split(gameEnd).length,2,'Could not locate the end of the game script');
+  const storyTestHtml=gameHtml.replace(gameEnd,
+    "window.openStoryForTest=id=>{storySeen={};queueStory(id,'win');};\n"+gameEnd);
+  const gameUrl='http://127.0.0.1:'+server.address().port+'/';
   for(const viewport of [{width:390,height:844},{width:1280,height:720},{width:844,height:390}]){
    const page=await browser.newPage({viewport,reducedMotion:'reduce'});
-   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
+   await page.route(gameUrl,route=>route.fulfill({contentType:'text/html',body:storyTestHtml}));
+   await page.goto(gameUrl,{waitUntil:'load'});
    for(const [scene,names] of Object.entries({"level3":["level3-market-pamela-raccoon"],"level7":["level7-distillery-busker"],"level8":["level8-church-shane-ilya"],"level17":["level17-kensington-forgotten-gift","level17-kensington-avril"],"level18":["level18-bryan-adams"],"level20":["level20-celine-goose-roadblock"],"level21":["level21-keanu-crowd"],"victory":["victory-lab-celebration","victory-great-scott","victory-reunion","victory-anniversary-dinner","victory-skyline","credits-scott-trung"]})){
-    await page.evaluate(id=>{storySeen={};queueStory(id,'win')},scene);
+    await page.evaluate(id=>window.openStoryForTest(id),scene);
     for(const name of names){
      const expected='assets/story/'+name+'.webp';
      await page.waitForFunction(src=>{const i=document.querySelector('#storyPicture img');return i?.getAttribute('src')===src&&i.complete&&i.naturalWidth>0},expected);
