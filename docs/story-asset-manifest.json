@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastAudited": "2026-12-02",
+  "lastAudited": "2026-12-08",
   "source": "index.html storyRender() and current repo asset tree",
   "rule": "mapped-in-repo = verified file committed; approved-awaiting-upload = user-approved artwork needs binary transfer; planned-awaiting-art = draft/scene idea not yet verified user-approved or asset file missing. Do not conflate any of these with deployed/published.",
   "intro": {
@@ -22,8 +22,11 @@
     },
     {
       "scene": "level3",
-      "asset": "assets/story/level3-market-raccoon.jpg",
-      "state": "mapped-in-repo"
+      "asset": "assets/story/level3-market-pamela-raccoon.webp",
+      "state": "mapped-in-repo",
+      "width": 1448,
+      "height": 1086,
+      "sha": "041ad954e82473c8d315681c9ecfc5362288e567"
     },
     {
       "scene": "level4",
@@ -43,12 +46,18 @@
     {
       "scene": "level7",
       "asset": "assets/story/level7-distillery-busker.webp",
-      "state": "approved-awaiting-upload"
+      "state": "mapped-in-repo",
+      "width": 1448,
+      "height": 1086,
+      "sha": "550416ed117b6dfbb9bf17318f79bd1c14ef411c"
     },
     {
       "scene": "level8",
-      "asset": "assets/story/level8-church-shane-ilya.jpg",
-      "state": "mapped-in-repo"
+      "asset": "assets/story/level8-church-shane-ilya.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "503519da199cf987ada42522d2902be9e53af5a7"
     },
     {
       "scene": "level9",
@@ -93,7 +102,10 @@
     {
       "scene": "level17",
       "asset": "assets/story/level17-kensington-avril.webp",
-      "state": "approved-awaiting-upload"
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "d4d0d50ea909c7ec20b6ad4fd34f55b4c972b53f"
     },
     {
       "scene": "level19",
@@ -102,18 +114,27 @@
     },
     {
       "scene": "level18",
-      "asset": "assets/story/level18-bryan-adams.jpg",
-      "state": "planned-awaiting-art"
+      "asset": "assets/story/level18-bryan-adams.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "7827221d7589b1b8a02bed9dc50cd8193af1248a"
     },
     {
       "scene": "level20",
-      "asset": "assets/story/level20-celine-goose-roadblock.jpg",
-      "state": "planned-awaiting-art"
+      "asset": "assets/story/level20-celine-goose-roadblock.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "f3a8851dd171e3813d9e831f6a11de46179de9cf"
     },
     {
       "scene": "level21",
-      "asset": "assets/story/level21-keanu-crowd.jpg",
-      "state": "planned-awaiting-art"
+      "asset": "assets/story/level21-keanu-crowd.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "08030902aee4cd09b46efd981711401b9c6b2bc2"
     },
     {
       "scene": "boss4",
@@ -137,8 +158,11 @@
     },
     {
       "scene": "victory",
-      "asset": "assets/story/victory-anniversary-dinner.jpg",
-      "state": "planned-awaiting-art"
+      "asset": "assets/story/victory-anniversary-dinner.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "99c9bcf6471af02975d5ff887c94fde52476fbc1"
     }
   ],
   "extraPages": [
@@ -150,10 +174,67 @@
       "location": "Maple Leaf Square · Jurassic Park"
     },
     {
+      "scene": "level17",
+      "lineIndex": 0,
+      "asset": "assets/story/level17-kensington-forgotten-gift.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "135d64cfbe8754de84eeb503099ba91739d4271b"
+    },
+    {
       "scene": "victory",
-      "lineIndex": "penultimate",
-      "asset": "assets/story/victory-great-scott.jpg",
-      "state": "mapped-in-repo"
+      "lineIndex": 0,
+      "asset": "assets/story/victory-lab-celebration.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "4c4edb94976a19d504b9d262e128a730fff5a20d"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 1,
+      "asset": "assets/story/victory-great-scott.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "0825b1230e50f362b5fb53f8b255da195b3bc0da"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 2,
+      "asset": "assets/story/victory-reunion.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "a85d6ea7ac4ccd4416a260be04d541774e67f75b"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 3,
+      "asset": "assets/story/victory-anniversary-dinner.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "99c9bcf6471af02975d5ff887c94fde52476fbc1"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 4,
+      "asset": "assets/story/victory-skyline.webp",
+      "state": "mapped-in-repo",
+      "width": 1536,
+      "height": 1024,
+      "sha": "8b4846d542f94ba89238bb5de6be9eb6682d4192"
+    },
+    {
+      "scene": "victory",
+      "lineIndex": 5,
+      "asset": "assets/story/credits-scott-trung.webp",
+      "state": "mapped-in-repo",
+      "width": 1672,
+      "height": 941,
+      "sha": "4e38269b7bfb66892163af7e0c52bfab013a5108"
     }
   ],
   "unillustratedSceneIds": [
@@ -165,5 +246,5 @@
     "revive",
     "antidote"
   ],
-  "note": "25 scene/image mappings, 15 binaries in source; level7 & level17 have user-approved PNG/WebP sources outside GitHub; eight other scene images are not confirmed approved or uploaded; boss calls use actual gameplay creature preview temporarily, final reunion still requires cinematic art."
+  "note": "14 user-approved images integrated in this batch. Four boss cinematics and seven upgrade illustrations remain outstanding. Repository integration is distinct from live verification."
 }
